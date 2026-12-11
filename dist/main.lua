@@ -36180,8 +36180,25 @@ return ab end function a.ae()
 
 local aa=a.load'j'
 local ab={}
+
+local function contentId(ac)
+if type(ac)=='number'then
+assert(ac>0 and ac<math.huge and ac%1==0,'Banner.Image ID must be a positive integer')
+return'rbxassetid://'..string.format('%.0f',ac)
+end
+assert(type(ac)=='string','Banner.Image must be an image source or numeric asset ID')
+if ac:match'^%d+$'then return'rbxassetid://'..ac end
+local ad=ac:match'^https?://www%.roblox%.com/asset/%?id=(%d+)$'
+or ac:match'^https?://www%.roblox%.com/asset%?id=(%d+)$'
+if ad then return'rbxassetid://'..ad end
+assert(ac==''or ac:match'^rbxassetid://%d+$'or ac:match'^rbxasset://.+'
+or ac:match'^rbxgameasset://.+'or ac:match'^rbxthumb://.+',
+'Unsupported banner source; use a Roblox content ID or configure ResolveImage')
+return ac
+end
+
 function ab.Mount(ac,ad)
-local ae={Enabled=false,Title='Huss Hub',Image='',Height=80}
+local ae={Enabled=false,Title='',Image='',Height=80,ImageOnly=false,ScaleType='Fit'}
 local af=ac.UIElements.SideBar
 local ag=ac.UIElements.SideBarContainer.Content
 local ah,b=af.Size,ag.Size
@@ -36190,16 +36207,16 @@ local function ensureFrame()
 if g then return end
 local n=ac.UIPadding/2
 g=aa.NewRoundFrame(ac.UICorner-n,'Squircle',{
-Name='HussHubBanner',Parent=ac.UIElements.SideBarContainer,
-Position=UDim2.fromOffset(n,-ah.Y.Offset),
+Name='SidebarBanner',Parent=ac.UIElements.SideBarContainer,
+Position=UDim2.fromOffset(n,0),
 Size=UDim2.new(1,-n,0,ae.Height),ClipsDescendants=true,
 ThemeTag={ImageColor3='WindowSearchBarBackground'},ImageTransparency=0,
 })
 k=aa.New('ImageLabel',{Name='BannerImage',Parent=g,
-Size=UDim2.fromScale(1,1),ScaleType=Enum.ScaleType.Crop,BackgroundTransparency=1,Visible=false})
+Size=UDim2.fromScale(1,1),ScaleType=Enum.ScaleType.Fit,BackgroundTransparency=1,Visible=false})
 m=aa.New('TextLabel',{Name='BannerTitle',Parent=g,
 Position=UDim2.fromOffset(n,0),Size=UDim2.new(1,-n*2,1,0),
-BackgroundTransparency=1,Text='Huss Hub',TextSize=18,
+BackgroundTransparency=1,Text='',TextSize=18,
 TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,
 FontFace=Font.new(aa.Font,Enum.FontWeight.SemiBold),ThemeTag={TextColor3='Text'}})
 ac.UIElements.Banner=g
@@ -36213,17 +36230,24 @@ for q,r in pairs(o)do p[q]=r end
 end
 assert(type(p.Enabled)=='boolean','Banner.Enabled must be boolean')
 assert(type(p.Title)=='string','Banner.Title must be a string')
+assert(type(p.ImageOnly)=='boolean','Banner.ImageOnly must be boolean')
+assert(p.ScaleType=='Fit'or p.ScaleType=='Crop','Banner.ScaleType must be Fit or Crop (never Stretch)')
 assert(type(p.Height)=='number'and p.Height==p.Height and p.Height>=24 and p.Height<=240,'Banner.Height must be 24 to 240 pixels')
+if p.ResolveImage==false then p.ResolveImage=nil end
+assert(p.ResolveImage==nil or type(p.ResolveImage)=='function','Banner.ResolveImage must be a function or false')
 local q=p.Image
-if type(q)=='number'then q='rbxassetid://'..tostring(q)end
-assert(type(q)=='string'and(q==''or q:match'^rbxassetid://%d+$'or q:match'^rbxasset://'),'Banner.Image expects a Roblox content ID')
-p.Image=q;ae=p;n.BannerConfig=ae
+assert(type(q)=='string'or type(q)=='number','Banner.Image must be a string or number')
+if q~=''and p.ResolveImage then q=p.ResolveImage(q)end
+local r=contentId(q)
+ae=p;n.BannerConfig=table.clone(ae)
 if ae.Enabled then
 ensureFrame();g.Visible=true;g.Size=UDim2.new(1,-ac.UIPadding/2,0,ae.Height)
-m.Text=ae.Title;k.Image=q;k.Visible=q~=''
-local r=ae.Height+6
-af.Size=ah-UDim2.fromOffset(0,r)
-ag.Size=b-UDim2.fromOffset(0,r)
+g.ImageTransparency=ae.ImageOnly and 1 or 0
+m.Text=ae.Title;m.Visible=not ae.ImageOnly and ae.Title~=''
+k.Image=r;k.Visible=r~='';k.ScaleType=Enum.ScaleType[ae.ScaleType]
+local s=ae.Height+6
+af.Size=ah-UDim2.fromOffset(0,s)
+ag.Size=b-UDim2.fromOffset(0,s)
 else
 if g then g.Visible=false end
 af.Size=ah;ag.Size=b
@@ -36234,7 +36258,7 @@ if ad==true then ac:SetBanner(true)
 elseif type(ad)=='table'then
 local n=table.clone(ad);if n.Enabled==nil then n.Enabled=true end
 ac:SetBanner(n)
-else ac.BannerConfig=ae end
+else ac.BannerConfig=table.clone(ae)end
 end
 return ab end function a.af()
 
@@ -36449,7 +36473,7 @@ Size=UDim2.new(
 1,
 q.ScrollBarEnabled and-3-(q.UIPadding/2)or 0,
 1,
-not q.HideSearchBar and-45 or 0
+0
 ),
 Position=UDim2.new(0,0,1,0),
 AnchorPoint=Vector2.new(0,1),
@@ -36502,7 +36526,7 @@ Visible=true,
 ah("Frame",{
 Name="Content",
 BackgroundTransparency=1,
-Size=UDim2.new(1,0,1,not q.HideSearchBar and-45-q.UIPadding or-q.UIPadding/2),
+Size=UDim2.new(1,0,1,-q.UIPadding/2),
 Position=UDim2.new(0,0,1,-q.UIPadding/2),
 AnchorPoint=Vector2.new(0,1),
 }),
@@ -38394,11 +38418,25 @@ local V=false
 
 
 
-local W=g("Search","search",q.UIElements.SideBarContainer,true)
-W.Size=UDim2.new(1,-q.UIPadding/2,0,39)
-W.Position=UDim2.new(0,q.UIPadding/2,0,0)
+local W=q.UIElements.Main.Main.Topbar
+local X=g("Search","search",W,true)
+X.Size=UDim2.fromOffset(q.SideBarWidth-q.UIPadding/2,39)
+X.AnchorPoint=Vector2.new(1,0.5)
+local function PositionSearch()
 
-ag.AddSignal(W.MouseButton1Click,function()
+local Y=W.Right.AbsoluteSize.X/p.WindUI.UIScale
+if q.Topbar.ButtonsType=="Default"then
+X.Position=UDim2.new(1,-Y-9,0.5,0)
+else
+X.Position=UDim2.new(1,0,0.5,0)
+end
+end
+ag.AddSignal(W.Right:GetPropertyChangedSignal"AbsoluteSize",PositionSearch)
+ag.AddSignal(p.WindUI.ScreenGui:GetPropertyChangedSignal"AbsoluteSize",PositionSearch)
+PositionSearch()
+q.UIElements.Search=X
+
+ag.AddSignal(X.MouseButton1Click,function()
 if V then
 return
 end
