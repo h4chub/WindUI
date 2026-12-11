@@ -576,11 +576,14 @@ function Element:Colorpicker(Config, Window, WindUI, OnApply)
 		Creator.AddSignal(HexInput.Frame.Frame.TextBox.FocusLost, function(Enter)
 			if Enter then
 				local hex = HexInput.Frame.Frame.TextBox.Text:gsub("#", "")
-				local Success, Result = pcall(Color3.fromHex, hex)
+				local Success, Result = false,nil
+                if #hex==6 and hex:match('^%x+$') then Success,Result=pcall(Color3.fromHex,hex) end
 				if Success and typeof(Result) == "Color3" then
 					Colorpicker.Hue, Colorpicker.Sat, Colorpicker.Vib = Color3.toHSV(Result)
 					Colorpicker:Update()
 					Colorpicker.Default = Result
+                else
+                 HexInput.Frame.Frame.TextBox.Text="#"..Color3.fromHSV(Colorpicker.Hue,Colorpicker.Sat,Colorpicker.Vib):ToHex()
 				end
 			end
 		end)

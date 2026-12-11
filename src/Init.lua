@@ -129,16 +129,22 @@ WindUI.ScreenGui = New("ScreenGui", {
 
 WindUI.NotificationGui = New("ScreenGui", {
 	Name = "HussHub/Notifications",
+    DisplayOrder = 60,
+    ScreenInsets = "None",
 	Parent = GUIParent,
 	IgnoreGuiInset = true,
 })
 WindUI.DropdownGui = New("ScreenGui", {
 	Name = "HussHub/Dropdowns",
+    DisplayOrder = 70,
+    ScreenInsets = "None",
 	Parent = GUIParent,
 	IgnoreGuiInset = true,
 })
 WindUI.TooltipGui = New("ScreenGui", {
 	Name = "HussHub/Tooltips",
+    DisplayOrder = 80,
+    ScreenInsets = "None",
 	Parent = GUIParent,
 	IgnoreGuiInset = true,
 })

@@ -143,6 +143,13 @@ function Creator.AddSignal(Signal, Function)
 	return conn
 end
 
+function Creator.ReleaseSignal(connection)
+ if not connection then return end
+ connection:Disconnect()
+ local index=table.find(Creator.Signals,connection)
+ if index then table.remove(Creator.Signals,index) end
+end
+
 -- Huss: deterministic reverse cleanup; cancel every owned tween and delayed job.
 Creator.Tasks = {}
 Creator.ActiveTweens = setmetatable({}, {__mode = "k"})

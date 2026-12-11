@@ -29,3 +29,5 @@ build/.init.lua
 *.njsproj
 *.sln
 *.sw?
+# Generated controlled Studio fixtures
+tests/studio/generated/

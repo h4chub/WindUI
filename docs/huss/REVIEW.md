@@ -1,3 +1,7 @@
+Current: 0.2.0-dev. See [validation](VALIDATION-0.2.md), [sidebar API](SIDEBAR.md) and [source changes](SOURCE_CHANGES.md). Visual and interaction approval remains pending.
+
+## Archived 0.1.0-dev checkpoint
+
 # Current review status
 
 This is v0.1.0-dev. Additional features are paused for repository/source/visual review.

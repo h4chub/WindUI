@@ -100,7 +100,7 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 	local function RecalculateListSize()
 		local MaxHeight = Config.WindUI.DropdownGui.AbsoluteSize.Y
 
-		local ContentY = Dropdown.UIElements.UIListLayout.AbsoluteContentSize.Y / Config.UIScale
+		local ContentY = Dropdown.UIElements.UIListLayout.AbsoluteContentSize.Y
 		local SearchBarOffset = Dropdown.SearchBarEnabled and (Element.SearchBarHeight + (Element.MenuPadding * 3))
 			or (Element.MenuPadding * 2)
 		local TotalY = ContentY + SearchBarOffset
@@ -114,28 +114,17 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 		end
 	end
 
-	function UpdatePosition()
-		local button = Dropdown.UIElements.Dropdown or Dropdown.DropdownFrame.UIElements.Main
-		local menu = Dropdown.UIElements.MenuCanvas
-
-		local availableSpaceBelow = Camera.ViewportSize.Y
-			- (button.AbsolutePosition.Y + button.AbsoluteSize.Y)
-			- Element.MenuPadding
-			- 54
-		local requiredSpace = menu.AbsoluteSize.Y + Element.MenuPadding
-
-		local offset = -54 -- topbar offset
-		if availableSpaceBelow < requiredSpace then
-			offset = requiredSpace - availableSpaceBelow - 54
-		end
-
-		menu.Position = UDim2.new(
-			0,
-			button.AbsolutePosition.X + button.AbsoluteSize.X,
-			0,
-			button.AbsolutePosition.Y + button.AbsoluteSize.Y - offset + (Element.MenuPadding * 2)
-		)
-	end
+ local function UpdatePosition()
+  local button=Dropdown.UIElements.Dropdown or Dropdown.DropdownFrame.UIElements.Main
+  local menu=Dropdown.UIElements.MenuCanvas
+  local viewport=Config.WindUI.DropdownGui.AbsoluteSize
+  local gap=6
+  local x=math.clamp(button.AbsolutePosition.X+button.AbsoluteSize.X,menu.AbsoluteSize.X+gap,math.max(menu.AbsoluteSize.X+gap,viewport.X-gap))
+  local y=button.AbsolutePosition.Y+button.AbsoluteSize.Y+gap
+  if y+menu.AbsoluteSize.Y>viewport.Y-gap then y=button.AbsolutePosition.Y-menu.AbsoluteSize.Y-gap end
+  y=math.clamp(y,gap,math.max(gap,viewport.Y-menu.AbsoluteSize.Y-gap))
+  menu.Position=UDim2.fromOffset(x,y)
+ end
 
 	local SearchLabel
 
@@ -589,48 +578,31 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 	RecalculateListSize()
 	RecalculateCanvasSize()
 
-	function DropdownModule:Open()
-		if not Dropdown.Locked then
-			Dropdown.UIElements.Menu.Visible = true
-			Dropdown.UIElements.MenuCanvas.Visible = true
-			Dropdown.UIElements.MenuCanvas.Active = true
-			Dropdown.UIElements.Menu.Size = UDim2.new(1, 0, 0, 0)
-			Tween(Dropdown.UIElements.Menu, 0.1, {
-				Size = UDim2.new(1, 0, 1, 0),
-				ImageTransparency = 0,
-			}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out):Play()
-
-			Creator.Spawn(function()
-				task.wait(0.1)
-				if Dropdown.Locked then
-					return
-				end
-				Dropdown.Opened = true
-			end)
-
-			UpdatePosition()
-		end
-	end
-
-	function DropdownModule:Close()
-		Dropdown.Opened = false
-
-		Tween(Dropdown.UIElements.Menu, 0.25, {
-			Size = UDim2.new(1, 0, 0, 0),
-			ImageTransparency = 1,
-		}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out):Play()
-
-		Creator.Spawn(function()
-			task.wait(0.1)
-			Dropdown.UIElements.Menu.Visible = false
-		end)
-
-		Creator.Spawn(function()
-			task.wait(0.25)
-			Dropdown.UIElements.MenuCanvas.Visible = false
-			Dropdown.UIElements.MenuCanvas.Active = false
-		end)
-	end
+ local generation=0
+ function DropdownModule:Open()
+  if Dropdown.Locked or not Config.Window.CanDropdown then return end
+  generation+=1
+  local wasVisible=Dropdown.UIElements.MenuCanvas.Visible
+  Dropdown.Opened=true
+  Dropdown.UIElements.Menu.Visible=true
+  Dropdown.UIElements.MenuCanvas.Visible=true
+  Dropdown.UIElements.MenuCanvas.Active=true
+  if not wasVisible then Dropdown.UIElements.Menu.Size=UDim2.new(1,0,0,0) end
+  RecalculateListSize()
+  UpdatePosition()
+  Tween(Dropdown.UIElements.Menu,0.18,{Size=UDim2.fromScale(1,1),ImageTransparency=0}):Play()
+ end
+ function DropdownModule:Close()
+  generation+=1;local token=generation
+  Dropdown.Opened=false
+  Tween(Dropdown.UIElements.Menu,0.14,{Size=UDim2.new(1,0,0,0),ImageTransparency=1}):Play()
+  Creator.Delay(Creator.ReducedMotion and 0 or 0.14/Creator.AnimationSpeed,function()
+   if token~=generation or Dropdown.Opened then return end
+   Dropdown.UIElements.Menu.Visible=false
+   Dropdown.UIElements.MenuCanvas.Visible=false
+   Dropdown.UIElements.MenuCanvas.Active=false
+  end)
+ end
 
 	Creator.AddSignal(
 		(

@@ -168,7 +168,7 @@ function NotificationModule.New(Config)
 			TextXAlignment = "Left",
 			RichText = true,
 			BackgroundTransparency = 1,
-			TextSize = 18,
+			TextSize = 15,
 			ThemeTag = {
 				TextColor3 = "NotificationTitle",
 				TextTransparency = "NotificationTitleTransparency",
@@ -261,6 +261,8 @@ function NotificationModule.New(Config)
 		CloseButton,
 	})
 
+ New('Frame',{Name='NotificationAccent',Parent=Main,Size=UDim2.new(0,3,1,-24),Position=UDim2.fromOffset(0,12),ThemeTag={BackgroundColor3='Primary'}}, {New('UICorner',{CornerRadius=UDim.new(1,0)})})
+ local notificationIndex=NotificationModule.NotificationIndex
 	local MainContainer = New("Frame", {
 		BackgroundTransparency = 1,
 		Size = UDim2.new(1, 0, 0, 0),
@@ -274,14 +276,15 @@ function NotificationModule.New(Config)
 			Notification.Closed = true
 			Tween(
 				MainContainer,
-				0.45,
+				0.28,
 				{ Size = UDim2.new(1, 0, 0, -8) },
 				Enum.EasingStyle.Quint,
 				Enum.EasingDirection.Out
 			):Play()
-			Tween(Main, 0.55, { Position = UDim2.new(2, 0, 1, 0) }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
-			task.wait(0.45)
-			MainContainer:Destroy()
+			Tween(Main, 0.28, { Position = UDim2.new(2, 0, 1, 0) }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
+            Creator.Delay(Creator.ReducedMotion and 0 or 0.3/Creator.AnimationSpeed,function()
+             MainContainer:Destroy();NotificationModule.Notifications[notificationIndex]=nil
+            end)
 		end
 	end
 
@@ -289,12 +292,12 @@ function NotificationModule.New(Config)
 		task.wait()
 		Tween(
 			MainContainer,
-			0.45,
+			0.28,
 			{ Size = UDim2.new(1, 0, 0, Main.AbsoluteSize.Y) },
 			Enum.EasingStyle.Quint,
 			Enum.EasingDirection.Out
 		):Play()
-		Tween(Main, 0.45, { Position = UDim2.new(0, 0, 1, 0) }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
+		Tween(Main, 0.28, { Position = UDim2.new(0, 0, 1, 0) }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
 		if Notification.Duration then
 			Duration.Size = UDim2.new(0, Main.DurationFrame.AbsoluteSize.X, 1, 0)
 			Tween(

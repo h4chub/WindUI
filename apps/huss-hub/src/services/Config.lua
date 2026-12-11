@@ -1,7 +1,7 @@
 local Http = game:GetService('HttpService')
 local Config = {}; Config.__index=Config
 Config.SchemaVersion=1
-Config.Defaults={theme='Graphite',accent='B9C1CB',speed=1,scale=1,transparency=0.04,notifications=true,
+Config.Defaults={theme='Graphite',accent='84FF4D',speed=1,scale=1,transparency=0.04,notifications=true,
  reducedMotion=false,highContrast=false,hideKey='RightShift',fps=false,crosshair=false,sidebar=false}
 local function copy(t) local r={} for k,v in pairs(t) do r[k]=v end return r end
 local keyNames={}

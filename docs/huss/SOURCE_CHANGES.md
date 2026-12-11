@@ -21,3 +21,21 @@ Base: Footagesus/WindUI d2c9bac5f96f997418d680d19cb759892542e492, WindUI 1.6.66.
 Original MIT LICENSE is byte-for-byte unchanged. The Icons submodule link and upstream metadata remain in Git history; production uses the packaged provider. Unused key-service/server-fetch code is removed from the maintained runtime source.
 
 The first prototype is retained locally at commit 42cbea95f783dd36a312133fad4371da95dc6907. No completed application work was discarded. Studio XML packaging is retained in that checkpoint, not treated as production architecture.
+
+## 0.2.0-dev source changes
+
+| Source | Change |
+|---|---|
+| `components/huss/Sidebar.lua` | Banner geometry, content-ID validation, configurable height/width, compact navigation and optional owned pulse |
+| `components/window/Init.lua` | Mounts the sidebar extension; topbar collapse control; hide/reopen pauses pulse and restores overlay visibility |
+| `components/window/Tab.lua` | Animated primary selection rails, selected icon colour and deferred empty-state correction |
+| `components/ui/Toggle.lua`, `elements/Toggle.lua` | 42×24 native track, 18 px thumb, off-state token and callback propagation fix |
+| `elements/Slider.lua`, `modules/Creator.lua` | InputChanged drag updates, relative step rounding and release of transient drag connections |
+| `components/ui/Dropdown.lua`, `Init.lua` | Immediate open state, guarded delayed closes, viewport placement and overlay stacking |
+| `components/Notification.lua`, `components/ui/Tooltip.lua` | Compact typography, notification accent rail and shorter corner radii |
+| `elements/Colorpicker.lua` | Rejects invalid hex and restores the current valid colour |
+| `components/huss/Extras.lua`, `elements/Divider.lua` | Status badges and themed dividers |
+| `themes/Huss.lua`, `themes/Fallbacks.lua` | Provisional lime/purple identity with fallbacks for existing themes |
+| `examples/Showcase.lua` | Interactive banner, sidebar, controls, selection and overlay examples |
+
+Application preferences only change the default accent for new configurations. Existing saved values are retained. The framework remains `src/`; the consumer remains `apps/huss-hub/`; Studio conversion is isolated under `tests/studio/`. No game-specific code has been added.

@@ -167,6 +167,11 @@ function TabModule.New(Config, UIScale)
 		}),
 	}, true)
 
+ Tab.UIElements.SelectionRail=New('Frame',{Name='SelectionRail',Parent=Tab.UIElements.Main,
+  Size=UDim2.fromOffset(3,6),Position=UDim2.fromScale(0,0.5),AnchorPoint=Vector2.new(0,0.5),
+  BackgroundTransparency=1,ThemeTag={BackgroundColor3='Primary'}},
+  {New('UICorner',{CornerRadius=UDim.new(1,0)})})
+
 	local TextOffset = 0
 	local Icon
 	local Icon2
@@ -508,6 +513,7 @@ function TabModule.New(Config, UIScale)
 	end
 
 	Creator.Spawn(function()
+        if #Tab.Elements>0 then return end
 		local EmptyPageIcon
 		if Tab.CustomEmptyPage.Icon then
 			EmptyPageIcon =
@@ -571,10 +577,11 @@ function TabModule.New(Config, UIScale)
 		local CreationConn
 		CreationConn = Creator.AddSignal(Tab.UIElements.ContainerFrame.ChildAdded, function()
 			Empty.Visible = false
-			CreationConn:Disconnect()
+			Creator.ReleaseSignal(CreationConn)
 		end)
 	end)
 
+ if Window.Sidebar then Window:RefreshSidebarLayout(false) end
 	return Tab
 end
 
@@ -605,6 +612,8 @@ function TabModule:SelectTab(TabIndex)
 					}, 0.15)
 				end
 				TabObject.Selected = false
+                Creator.Tween(TabObject.UIElements.SelectionRail,0.14,{BackgroundTransparency=1,Size=UDim2.fromOffset(3,6)}):Play()
+                if TabObject.UIElements.Icon and not TabObject.IconColor then Creator.SetThemeTag(TabObject.UIElements.Icon.ImageLabel,{ImageColor3='TabIcon'},0.14) end
 			end
 		end
 		Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Main, {
@@ -625,6 +634,8 @@ function TabModule:SelectTab(TabIndex)
 			}, 0.15)
 		end
 		TabModule.Tabs[TabIndex].Selected = true
+        Creator.Tween(TabModule.Tabs[TabIndex].UIElements.SelectionRail,0.18,{BackgroundTransparency=0,Size=UDim2.fromOffset(3,20)}):Play()
+        if TabModule.Tabs[TabIndex].UIElements.Icon and not TabModule.Tabs[TabIndex].IconColor then Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Icon.ImageLabel,{ImageColor3='Primary'},0.14) end
 
 
   for _, container in pairs(TabModule.Containers) do container.Visible = false end

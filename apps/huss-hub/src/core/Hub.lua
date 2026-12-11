@@ -15,7 +15,8 @@ function Hub.Start(options)
  local ui=assert(options.Library,'Provide the pinned h4chub/WindUI library as options.Library')
  local startTime=os.clock();local heapBefore=gcinfo()
  local window=ui:CreateWindow({Title='Huss Hub',Author=Version.version,Size=UDim2.fromOffset(820,610),
-  MinSize=Vector2.new(640,450),MaxSize=Vector2.new(1200,850),SideBarWidth=196,Radius=12,ElementsRadius=9,
+  MinSize=Vector2.new(640,450),MaxSize=Vector2.new(1200,850),SideBarWidth=212,
+  Banner={Title="Huss Hub",Subtitle="AUTHORIZED UTILITIES",Height=96},Radius=12,ElementsRadius=9,
   Topbar={Height=54,ButtonsType='Default'},HideSearchBar=false,NewElements=false,AutoScale=true,
   Transparent=true,Acrylic=false,User={Enabled=false},ToggleKey=Enum.KeyCode.RightShift,
   OpenButton={Enabled=false,OnlyMobile=false},IgnoreAlerts=true,HidePanelBackground=false})
@@ -126,7 +127,7 @@ function Hub.Start(options)
   tab:Section({Title='Huss Hub',Desc=Version.version..' / Development channel',TextSize=25})
   ui:Card(tab,'Built on WindUI','WindUI 1.6.66 by Footagesus. MIT license retained.\nLucide icon data from Footagesus/Icons, with Lucide attribution.\nNo logo or accent has received final approval.')
   tab:Section({Title='Changelog'})
-  for _,line in ipairs(Version.changelog) do ui:Card(tab,line,'Added in 0.1.0-dev') end
+  for _,line in ipairs(Version.changelog) do ui:Card(tab,line,'Framework development') end
   tab:Section({Title='Open source'})
   ui:Card(tab,'MIT License','Copyright (c) 2026 Footages\nPermission is granted to use, copy, modify and distribute the software under the included MIT license. Provided without warranty.\nSee LICENSE and THIRD_PARTY_NOTICES.md for the full text.')
  end

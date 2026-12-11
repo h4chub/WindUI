@@ -25,7 +25,7 @@ jobs:
           (cd dist && sha256sum main.lua > main.lua.sha256)
       - uses: softprops/action-gh-release@v2
         with:
-          name: Huss WindUI v0.1.0-dev
+          name: Huss WindUI ${{ github.ref_name }}
           prerelease: true
           make_latest: false
           body_path: docs/huss/RELEASE.md

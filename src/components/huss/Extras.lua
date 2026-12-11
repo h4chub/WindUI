@@ -3,10 +3,14 @@ local Extras={}
 function Extras.Card(ui,tab,title,body,status)
  local card=tab:Paragraph({Title=title,Desc=body})
  if status then
-  local label=ui.Creator.New('TextLabel',{Name='Status',Parent=card.ElementFrame,Text=status,
-   FontFace=Font.new(ui.Creator.Font,Enum.FontWeight.Medium),TextSize=11,TextColor3=Color3.fromRGB(178,190,204),
-   BackgroundTransparency=1,Size=UDim2.fromOffset(100,16),Position=UDim2.new(1,-112,0,10),TextXAlignment=Enum.TextXAlignment.Right})
-  label:SetAttribute('HussStatus',true)
+  local C=ui.Creator
+  local badge=C.New('TextLabel',{Name='Status',Parent=card.ParagraphFrame.UIElements.Title,Text=status,
+   FontFace=Font.new(C.Font,Enum.FontWeight.Medium),TextSize=9,
+   ThemeTag={TextColor3='StatusText',BackgroundColor3='StatusBackground'},
+   Size=UDim2.fromOffset(76,20),Position=UDim2.new(1,8,0,0)},
+   {C.New('UICorner',{CornerRadius=UDim.new(0,5)})})
+  card.ParagraphFrame.UIElements.Title.Size=UDim2.new(1,-90,0,0)
+  badge:SetAttribute('HussStatus',true)
  end
  return card
 end

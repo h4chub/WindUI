@@ -1,6 +1,6 @@
-# Huss WindUI v0.1.0-dev
+# Huss WindUI v0.2.0-dev
 
-Huss Hub's maintained fork of [Footagesus/WindUI](https://github.com/Footagesus/WindUI). The original MIT license, credits and upstream Git history are retained. The neutral accent and wordmark are provisional. This is a development preview, not an approved release candidate.
+Huss Hub's maintained fork of [Footagesus/WindUI](https://github.com/Footagesus/WindUI). The original MIT license, credits and upstream Git history are retained. The lime/purple accents and wordmark are provisional. This is a development preview, not an approved release candidate.
 
 ## Repository boundaries
 
@@ -49,3 +49,5 @@ Home:Toggle({Title="Example", Value=false, Callback=function(value) print(value)
 `examples/Showcase.lua` demonstrates real components without the Huss Hub application. The app accepts an explicit `Library` dependency. No logo or final accent has been approved.
 
 See [source changes](docs/huss/SOURCE_CHANGES.md), [review status](docs/huss/REVIEW.md), [app boundaries](apps/huss-hub/README.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+
+Sidebar/banner API: [docs/huss/SIDEBAR.md](docs/huss/SIDEBAR.md). Current source changes: [docs/huss/SOURCE_CHANGES.md](docs/huss/SOURCE_CHANGES.md). Validation and limits: [docs/huss/VALIDATION-0.2.md](docs/huss/VALIDATION-0.2.md).

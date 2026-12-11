@@ -91,7 +91,7 @@ function Element:New(Config)
 
 	function Toggle:Set(v, isCallback, isAnim)
 		if CanCallback then
-			ToggleFunc:Set(v, isCallback, isAnim or false)
+			ToggleFunc:Set(v, isCallback ~= false, isAnim or false)
 			Toggled = v
 			Toggle.Value = v
 		end

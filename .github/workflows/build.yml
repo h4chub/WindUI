@@ -27,7 +27,7 @@ jobs:
           (cd dist && sha256sum main.lua > main.lua.sha256)
       - uses: actions/upload-artifact@v4
         with:
-          name: huss-windui-0.1.0-dev
+          name: huss-windui-${{ github.sha }}
           path: |
             dist/main.lua
             dist/main.lua.sha256
@@ -38,6 +38,6 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add dist/main.lua dist/main.lua.sha256 build/package.lua
           if ! git diff --cached --quiet; then
-            git commit -m 'build: bundle Huss WindUI 0.1.0-dev'
+            git commit -m "build: bundle Huss WindUI $(node -p 'require("./package.json").version')"
             git push
           fi

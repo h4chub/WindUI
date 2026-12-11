@@ -1,5 +1,16 @@
 # Huss WindUI changelog
 
+## 0.2.0-dev
+
+- Added a configurable Huss Hub banner inside the sidebar, immediately above the tabs.
+- Added compact icon navigation, adjustable sidebar width and an optional owned accent pulse.
+- Introduced provisional lime/purple tokens, selection rails, clearer toggle tracks, compact status badges and dividers.
+- Made slider movement input-driven, snapped relative to the minimum, and released transient drag connections.
+- Made dropdown open/close interruption-safe and corrected viewport placement and overlay display order.
+- Refined tooltip and notification presentation, validated color hex input and fixed deferred empty-page placeholders.
+- Expanded the standalone showcase; kept native Studio fixtures under tests/studio.
+- Preserved upstream API conventions, DarkLua tooling, upstream history and the original MIT license.
+
 ## 0.1.0-dev
 
 - Established the official h4chub/WindUI fork, preserving upstream history and MIT license.

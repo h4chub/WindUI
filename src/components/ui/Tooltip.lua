@@ -16,7 +16,7 @@ function Tooltip.New(Title, Parent, IsArrow, ColorType, Size, IsTextWrap)
         PaddingX = Size == "Small" and 12 or 14,
         PaddingY = Size == "Small" and 7 or 9,
         
-        Radius = 999,
+        Radius = 8,
         
         TitleFrame = nil,
     }
@@ -30,7 +30,7 @@ function Tooltip.New(Title, Parent, IsArrow, ColorType, Size, IsTextWrap)
         BackgroundTransparency = 1,
         FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
         Text = Title,
-        TextSize = Size == "Small" and 15 or 17,
+        TextSize = Size == "Small" and 12 or 13,
         TextTransparency = 1,
         ThemeTag = {
             TextColor3 = "Tooltip" .. ColorType .. "Text",
@@ -40,7 +40,7 @@ function Tooltip.New(Title, Parent, IsArrow, ColorType, Size, IsTextWrap)
     TooltipModule.TitleFrame = TooltipTitle
     
     local UIScale = New("UIScale", {
-        Scale = .9 -- 1
+        Scale = .97 -- 1
     })
     
     local Container = New("Frame", {
@@ -143,7 +143,7 @@ function Tooltip.New(Title, Parent, IsArrow, ColorType, Size, IsTextWrap)
         Tween(Container.Background, .3, { ImageTransparency = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
         Tween(Container.Arrow.ImageLabel, .2, { ImageTransparency = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
         Tween(TooltipTitle, .3, { TextTransparency = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
-        Tween(UIScale, .35, { Scale = .9 }, Enum.EasingStyle.Quint, Enum.EasingDirection.In):Play()
+        Tween(UIScale, .35, { Scale = .97 }, Enum.EasingStyle.Quint, Enum.EasingDirection.In):Play()
         
         IsDestroy = IsDestroy ~= false
         if IsDestroy then 

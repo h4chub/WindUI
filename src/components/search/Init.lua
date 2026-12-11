@@ -17,7 +17,7 @@ function SearchBar.new(TabModule, Parent, OnClose)
 	local SearchBarModule = {
 		IconSize = 18,
 		Padding = 14,
-		Radius = 22,
+		Radius = 12,
 		Width = 400,
 		MaxHeight = 380,
 
@@ -26,7 +26,7 @@ function SearchBar.new(TabModule, Parent, OnClose)
 
 	local TextBox = New("TextBox", {
 		Text = "",
-		PlaceholderText = "Search...",
+		PlaceholderText = "Find a tool or setting...",
 		ThemeTag = {
 			PlaceholderColor3 = "Placeholder",
 			TextColor3 = "Text",
@@ -38,7 +38,7 @@ function SearchBar.new(TabModule, Parent, OnClose)
 		BackgroundTransparency = 1,
 		TextXAlignment = "Left",
 		FontFace = Font.new(Creator.Font, Enum.FontWeight.Regular),
-		TextSize = 18,
+		TextSize = 15,
 	})
 
 	local CloseIconData = Creator.Icon("x")

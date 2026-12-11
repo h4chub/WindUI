@@ -57,7 +57,7 @@ return function(Config)
 		Transparent = Config.Transparent or false,
 		HideSearchBar = Config.HideSearchBar ~= false,
 		ScrollBarEnabled = Config.ScrollBarEnabled or false,
-		SideBarWidth = Config.SideBarWidth or 200,
+		SideBarWidth = Config.SideBarWidth or Config.SidebarWidth or 212,
 		Acrylic = Config.Acrylic or false,
 		NewElements = Config.NewElements or false,
 		IgnoreAlerts = Config.IgnoreAlerts or false,
@@ -268,7 +268,7 @@ return function(Config)
 	end
 
 	Window.UIElements.MainBar = New("Frame", {
-		Size = UDim2.new(1, -Window.UIElements.SideBarContainer.AbsoluteSize.X, 1, -Window.Topbar.Height),
+		Size = UDim2.new(1, -Window.SideBarWidth, 1, -Window.Topbar.Height),
 		Position = UDim2.new(1, 0, 1, 0),
 		AnchorPoint = Vector2.new(1, 1),
 		BackgroundTransparency = 1,
@@ -762,7 +762,7 @@ return function(Config)
 		IconFrame.ImageLabel.ImageTransparency = Window.Topbar.ButtonsType == "Default" and 0 or 1
 
 		if Window.Topbar.ButtonsType ~= "Default" then
-			IconFrame.ImageLabel.ImageColor3 = Creator.GetTextColorForHSB(Color)
+			IconFrame.ImageLabel.ImageColor3 = Creator.GetTextColorForHSB(Color or Color3.fromHex("#8B5CF6"))
 		end
 
 		local Button = Creator.NewRoundFrame(
@@ -1164,9 +1164,11 @@ return function(Config)
   if Window.Destroyed then return end
   Window.VisibilityGeneration += 1
   Window.Closed = false
+  if Window.Sidebar then Window.Sidebar.Resume() end
   Config.WindUI.ScreenGui.Enabled = true
   Config.WindUI.DropdownGui.Enabled = true
   Config.WindUI.TooltipGui.Enabled = true
+  Config.WindUI.NotificationGui.Enabled = true
   Window.UIElements.Main.Visible = true
   Window.UIElements.Main.Main.Visible = true
   Tween(Window.UIElements.Main,0.22,{Size=Window.Size}):Play()
@@ -1183,11 +1185,13 @@ return function(Config)
   Window.VisibilityGeneration += 1
   local generation = Window.VisibilityGeneration
   Window.Closed = true
+  if Window.Sidebar then Window.Sidebar.Pause() end
   Window.CanDropdown = false
   Window.CanResize = false
   WindowDragModule:Set(false)
   Config.WindUI.DropdownGui.Enabled = false
   Config.WindUI.TooltipGui.Enabled = false
+  Config.WindUI.NotificationGui.Enabled = false
   Tween(Window.UIElements.Main,0.16,{Size=UDim2.fromOffset(Window.Size.X.Offset*0.98,Window.Size.Y.Offset*0.98)}):Play()
   Tween(Blur,0.16,{ImageTransparency=1}):Play()
   Creator.Delay(Creator.ReducedMotion and 0 or 0.17/Creator.AnimationSpeed,function()
@@ -1201,12 +1205,6 @@ return function(Config)
  end
  function Window:Destroy() Config.WindUI:Destroy() end
  function Window:Toggle() if Window.Closed then self:Open() else self:Close() end end
- function Window:CollapseSidebar(collapsed)
-  self.SidebarCollapsed = collapsed
-  self.SideBarWidth = collapsed and 136 or 196
-  Tween(self.UIElements.SideBarContainer,0.2,{Size=UDim2.new(0,self.SideBarWidth,1,-self.Topbar.Height)}):Play()
-  Tween(self.UIElements.MainBar,0.2,{Size=UDim2.new(1,-self.SideBarWidth,1,-self.Topbar.Height)}):Play()
- end
 
 	function Window:ToggleTransparency(Value)
 		-- Config.Transparent = Value
@@ -1822,7 +1820,8 @@ return function(Config)
 		--     Window.CanResize = false
 		-- end, 996)
 
-		local SearchLabel = CreateLabel("Search", "search", Window.UIElements.SideBarContainer, true)
+		local SearchLabel = CreateLabel("Search tools", "search", Window.UIElements.SideBarContainer, true)
+        Window.UIElements.SearchButton=SearchLabel
 		SearchLabel.Size = UDim2.new(1, -Window.UIPadding / 2, 0, 39)
 		SearchLabel.Position = UDim2.new(0, Window.UIPadding / 2, 0,--[[Window.UIPadding/2]] 0)
 
@@ -1887,5 +1886,7 @@ return function(Config)
 	--     end
 	-- })
 
-	return Window
+ Window.Sidebar=require('../huss/Sidebar').Mount(Window,Config.WindUI,Config)
+ Window:CreateTopbarButton('Sidebar','panel-left',function() Window:CollapseSidebar(not Window.SidebarCollapsed) end,996)
+ return Window
 end
