@@ -47,10 +47,8 @@
     "src/components/ui/Toggle.lua": "4508dd5fc44a9e0347d4c35799c7a2c279352f7a",
     "src/components/popup/Init.lua": "3eaf05f8633815d418ca289affb6be9a501deb13",
     "src/components/popup/Element.lua": "31da944cce03e1771321efb38ba489b562408c9c",
-    "src/components/search/Init.lua": "82931dff894172e92d1edb99aca40af185e5459f",
     "src/components/search/Icons.lua": "df01b0a26f8e83891100b4ab090e91c3b1bc114b",
     "src/components/window/Element.lua": "ffa73811c71fddf47021607efe12e114d0840bcd",
-    "src/components/window/Tab.lua": "475930091b1155ba57ffd09816f27d8e1c647101",
     "src/components/window/Section.lua": "6e097b0ee6e1a49c4e6de7f089fccce7a1b29c2f",
     "src/components/window/Openbutton.lua": "4e145e24f656638ec20aa95afef70b6310a944c8",
     "src/components/window/Dialog.lua": "872a741dfab72cf7d972bf01f933237a23040e07",
@@ -71,11 +69,19 @@
     },
     "src/modules/Creator.lua": {
       "upstream": "2660d2467bda030b924b59df913f2334be1bfc20",
-      "current": "ed12d33e1ad36ce8345f10c8defbaf659c10dfac"
+      "current": "5c07806a7abdfa709880cb967d607329215a5649"
     },
     "src/components/window/Init.lua": {
       "upstream": "f715e26a456e856ca41ebdf65c63d57357b51e05",
-      "current": "9b23e5b467bd4f44f259bfa7f9fde090ccda065f"
+      "current": "44ffd45af5ffcd8cde01e88b8504ad0feb2fcbc5"
+    },
+    "src/components/search/Init.lua": {
+      "upstream": "82931dff894172e92d1edb99aca40af185e5459f",
+      "current": "f6696ea079e547982a910afa8c6a1e15c3a0eade"
+    },
+    "src/components/window/Tab.lua": {
+      "upstream": "475930091b1155ba57ffd09816f27d8e1c647101",
+      "current": "cab241ec1d4d7d276ca774d244290d77b3095354"
     }
   }
 }

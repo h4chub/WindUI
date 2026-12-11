@@ -437,7 +437,7 @@ function TabModule.New(Config, UIScale)
 		}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
 
 		task.spawn(function()
-			task.wait(0.48)
+			task.wait(Creator.MotionDuration(0.48))
 
 			if Tab.Elements[elemindex].Highlight then
 				Tab.Elements[elemindex]:Highlight()
@@ -633,7 +633,7 @@ function TabModule:SelectTab(TabIndex)
 			TabModule.Containers[TabIndex].Visible = true
 			local TweenService = game:GetService("TweenService")
 
-			local tweenInfo = TweenInfo.new(0.15, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+			local tweenInfo = TweenInfo.new(Creator.MotionDuration(0.15), Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
 			local tween = TweenService:Create(TabModule.Containers[TabIndex], tweenInfo, {
 				AnchorPoint = Vector2.new(0, 0),
 			})

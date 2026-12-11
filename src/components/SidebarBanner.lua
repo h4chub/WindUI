@@ -24,6 +24,12 @@ function Banner.Mount(window,config)
  local content=window.UIElements.SideBarContainer.Content
  local originalListSize,originalContentSize=list.Size,content.Size
  local frame,image,label
+ local revision=0
+ local pending
+ local function cancelLoad()
+  revision+=1
+  if pending then pcall(task.cancel,pending);pending=nil end
+ end
  local function ensureFrame()
   if frame then return end
   local padding=window.UIPadding/2
@@ -41,6 +47,7 @@ function Banner.Mount(window,config)
    TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,
    FontFace=Font.new(Creator.Font,Enum.FontWeight.SemiBold),ThemeTag={TextColor3='Text'}})
   window.UIElements.Banner=frame
+  frame.Destroying:Connect(cancelLoad)
  end
  function window:SetBanner(changes)
   local nextOptions=table.clone(options)
@@ -58,18 +65,32 @@ function Banner.Mount(window,config)
   assert(nextOptions.ResolveImage==nil or type(nextOptions.ResolveImage)=='function','Banner.ResolveImage must be a function or false')
   local source=nextOptions.Image
   assert(type(source)=='string' or type(source)=='number','Banner.Image must be a string or number')
-  if source~='' and nextOptions.ResolveImage then source=nextOptions.ResolveImage(source) end
-  local id=contentId(source) -- Resolve and validate before changing current state.
+  -- Native IDs validate synchronously; caller-supplied resolvers may yield off the startup path.
+  local id=not nextOptions.ResolveImage and contentId(source) or nil
+  cancelLoad()
   options=nextOptions;self.BannerConfig=table.clone(options)
   if options.Enabled then
    ensureFrame();frame.Visible=true;frame.Size=UDim2.new(1,-window.UIPadding/2,0,options.Height)
    frame.ImageTransparency=options.ImageOnly and 1 or 0
    label.Text=options.Title;label.Visible=not options.ImageOnly and options.Title~=''
-   image.Image=id;image.Visible=id~='';image.ScaleType=Enum.ScaleType[options.ScaleType]
+   image.Image='';image.Visible=false;image.ScaleType=Enum.ScaleType[options.ScaleType]
    local reserved=options.Height+6
    list.Size=originalListSize-UDim2.fromOffset(0,reserved)
    content.Size=originalContentSize-UDim2.fromOffset(0,reserved)
+   window.BannerLoadStatus=source=='' and 'Idle' or 'Loading'
+   if source~='' then
+    local token=revision
+    local resolver=options.ResolveImage
+    pending=task.defer(function()
+     local ok,value=pcall(function() return id or contentId(resolver(source)) end)
+     if token~=revision or not frame.Parent or window.Destroyed then return end
+     pending=nil
+     if ok then image.Image=value;image.Visible=value~='';window.BannerLoadStatus='Assigned'
+     else window.BannerLoadStatus='Failed' end
+    end)
+   end
   else
+   window.BannerLoadStatus='Idle'
    if frame then frame.Visible=false end
    list.Size=originalListSize;content.Size=originalContentSize
   end

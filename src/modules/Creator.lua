@@ -541,8 +541,12 @@ function Creator.New(Name, Properties, Children)
 	return Object
 end
 
+function Creator.MotionDuration(Time)
+	return Creator.ReducedMotion and 0 or Time
+end
+
 function Creator.Tween(Object, Time, Properties, ...)
-	return TweenService:Create(Object, TweenInfo.new(Time, ...), Properties)
+	return TweenService:Create(Object, TweenInfo.new(Creator.MotionDuration(Time), ...), Properties)
 end
 
 --[[function Creator.NewRoundFrame(Radius, Type, Properties, Children, isButton, ReturnTable)

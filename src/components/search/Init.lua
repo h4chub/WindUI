@@ -449,12 +449,19 @@ function SearchBar.new(TabModule, Parent, OnClose)
 	end
 
 	function SearchBarModule:Close(IsDestroy)
+		if self.Keyboard then
+			if self.Closing then return end
+			self.Closing = true
+			game:GetService('ContextActionService'):UnbindAction(self.Keyboard.Action)
+			self.Keyboard.Connection:Disconnect()
+			TextBox:ReleaseFocus()
+		end
 		task.spawn(function()
 			OnClose()
 			SearchFrame.Frame.Visible = false
 			Tween(SearchFrameContainer.UIScale, 0.12, { Scale = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
 
-			task.wait(0.12)
+			task.wait(Creator.MotionDuration(0.12))
 			SearchFrameContainer.Visible = false
 			if IsDestroy then
 				SearchFrameContainer:Destroy()
@@ -470,6 +477,7 @@ function SearchBar.new(TabModule, Parent, OnClose)
 
 	function SearchBarModule:Search(query)
 		query = query or ""
+		self.TopMatch = nil
 
 		local result = Search(query)
 
@@ -488,8 +496,14 @@ function SearchBar.new(TabModule, Parent, OnClose)
 					SearchBarModule:Close()
 					TabModule:SelectTab(tabindex)
 				end)
+				local first = self.TopMatch == nil
+				if first then self.TopMatch = {Tab = tabindex} end
 				if i.Elements and next(i.Elements) ~= nil then
 					for elemindex, e in next, i.Elements do
+						if first then
+							self.TopMatch = {Tab = tabindex, Element = elemindex}
+							first = false
+						end
 						local ElementIcon = SearchBarModule.Icons[e.__type]
 						CreateSearchTab(
 							e.Title,
@@ -535,6 +549,30 @@ function SearchBar.new(TabModule, Parent, OnClose)
 	Creator.AddSignal(TextBox:GetPropertyChangedSignal("Text"), function()
 		SearchBarModule:Search(TextBox.Text)
 	end)
+
+	-- Optional keyboard behavior uses the existing field and result renderer.
+	SearchBarModule.TextBox = TextBox
+	SearchBarModule.Container = SearchFrameContainer
+	function SearchBarModule:EnableKeyboard(options)
+		if self.Keyboard then return self end
+		local action = 'WindUISearchEscape_' .. game:GetService('HttpService'):GenerateGUID(false)
+		self.Keyboard = {Action = action}
+		self.Keyboard.Connection = TextBox.FocusLost:Connect(function(enter)
+			if enter and not self.Closing then
+				if self.TopMatch then options.Select(self.TopMatch) end
+				task.defer(function() if not self.Closing and TextBox.Parent then TextBox:CaptureFocus() end end)
+			end
+		end)
+		game:GetService('ContextActionService'):BindActionAtPriority(action, function(_, state)
+			if state == Enum.UserInputState.Begin then
+				self:Close(true)
+				options.Cancel()
+			end
+			return Enum.ContextActionResult.Sink
+		end, false, 3000, Enum.KeyCode.Escape)
+		task.defer(function() if not self.Closing and TextBox.Parent then TextBox:CaptureFocus() end end)
+		return self
+	end
 
 	return SearchBarModule
 end

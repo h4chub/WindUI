@@ -27,6 +27,7 @@ local ConfigManager = require("../../config/Init")
 local Notified = false
 
 return function(Config)
+	Creator.ReducedMotion = false
 	local Window = {
 		Title = Config.Title or "UI Library",
 		Author = Config.Author,
@@ -1325,7 +1326,7 @@ return function(Config)
 				end)
 			end
 
-			task.wait(0.06)
+			task.wait(Creator.MotionDuration(0.06))
 			Window.Closed = false
 
 			Window.UIElements.Main.Size = UDim2.new(Window.Size.X.Scale, Window.Size.X.Offset, 0, 100)
@@ -1487,7 +1488,7 @@ return function(Config)
 		Window.CanResize = false
 
 		task.spawn(function()
-			task.wait(0.4)
+			task.wait(Creator.MotionDuration(0.4))
 
 			if not Window.Closed then
 				return
@@ -1514,7 +1515,7 @@ return function(Config)
 
 				Window.Destroyed = true
 
-				task.wait(0.4)
+				task.wait(Creator.MotionDuration(0.4))
 
 				Config.WindUI.ScreenGui:Destroy()
 				Config.WindUI.NotificationGui:Destroy()
@@ -2172,12 +2173,12 @@ return function(Config)
 		PositionSearch()
 		Window.UIElements.Search = SearchLabel
 
-		Creator.AddSignal(SearchLabel.MouseButton1Click, function()
+		function Window:OpenSearch()
 			if IsOpen then
-				return
+				return CurrentSearchBar
 			end
 
-			SearchBar.new(Window.TabModule, Window.UIElements.Main, function()
+			CurrentSearchBar = SearchBar.new(Window.TabModule, Window.UIElements.Main, function()
 				-- OnClose
 				IsOpen = false
 				if Window.Resizable then
@@ -2192,6 +2193,11 @@ return function(Config)
 
 			IsOpen = true
 			Window.CanResize = false
+			Window.CurrentSearch = CurrentSearchBar
+			return CurrentSearchBar
+		end
+		Creator.AddSignal(SearchLabel.MouseButton1Click, function()
+			Window:OpenSearch()
 		end)
 	end
 
@@ -2234,5 +2240,8 @@ return function(Config)
 	-- })
 
 	require('../SidebarBanner').Mount(Window, Config.Banner)
+	if Config.StudioFeatures then
+		require('../../modules/StudioFeatures').Mount(Window, Config.StudioFeatures, Config.WindUI)
+	end
 	return Window
 end
