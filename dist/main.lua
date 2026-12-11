@@ -25335,8 +25335,12 @@ end
 return p
 end
 
+function l.MotionDuration(m)
+return l.ReducedMotion and 0 or m
+end
+
 function l.Tween(m,n,o,...)
-return e:Create(m,TweenInfo.new(n,...),o)
+return e:Create(m,TweenInfo.new(l.MotionDuration(n),...),o)
 end
 
 
@@ -35233,7 +35237,7 @@ k.Elements[v].ElementFrame.AbsolutePosition.Y
 },Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
 
 task.spawn(function()
-task.wait(0.48)
+task.wait(ad.MotionDuration(0.48))
 
 if k.Elements[v].Highlight then
 k.Elements[v]:Highlight()
@@ -35429,7 +35433,7 @@ end
 ah.Containers[g].Visible=true
 local k=game:GetService"TweenService"
 
-local m=TweenInfo.new(0.15,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
+local m=TweenInfo.new(ad.MotionDuration(0.15),Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
 local n=k:Create(ah.Containers[g],m,{
 AnchorPoint=Vector2.new(0,0),
 })
@@ -36085,12 +36089,19 @@ end)
 end
 
 function b.Close(r,s)
+if r.Keyboard then
+if r.Closing then return end
+r.Closing=true
+game:GetService'ContextActionService':UnbindAction(r.Keyboard.Action)
+r.Keyboard.Connection:Disconnect()
+g:ReleaseFocus()
+end
 task.spawn(function()
 ah()
 p.Frame.Visible=false
 ae(q.UIScale,0.12,{Scale=1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
 
-task.wait(0.12)
+task.wait(ac.MotionDuration(0.12))
 q.Visible=false
 if s then
 q:Destroy()
@@ -36106,6 +36117,7 @@ b:Open()
 
 function b.Search(r,s)
 s=s or""
+r.TopMatch=nil
 
 local t=Search(s)
 
@@ -36124,13 +36136,19 @@ local x=CreateSearchTab(v.Title,nil,w,n,true,function()
 b:Close()
 af:SelectTab(u)
 end)
+local y=r.TopMatch==nil
+if y then r.TopMatch={Tab=u}end
 if v.Elements and next(v.Elements)~=nil then
-for y,z in next,v.Elements do
-local A=b.Icons[z.__type]
+for z,A in next,v.Elements do
+if y then
+r.TopMatch={Tab=u,Element=z}
+y=false
+end
+local B=b.Icons[A.__type]
 CreateSearchTab(
-z.Title,
-z.Desc,
-A,
+A.Title,
+A.Desc,
+B,
 x:FindFirstChild"ParentContainer"and x.ParentContainer.Frame
 or nil,
 false,
@@ -36139,7 +36157,7 @@ b:Close()
 af:SelectTab(u)
 if v.Tab.ScrollToTheElement then
 
-v.Tab:ScrollToTheElement(z.Index)
+v.Tab:ScrollToTheElement(A.Index)
 end
 
 end
@@ -36172,6 +36190,30 @@ ac.AddSignal(g:GetPropertyChangedSignal"Text",function()
 b:Search(g.Text)
 end)
 
+
+b.TextBox=g
+b.Container=q
+function b.EnableKeyboard(r,s)
+if r.Keyboard then return r end
+local t='WindUISearchEscape_'..game:GetService'HttpService':GenerateGUID(false)
+r.Keyboard={Action=t}
+r.Keyboard.Connection=g.FocusLost:Connect(function(u)
+if u and not r.Closing then
+if r.TopMatch then s.Select(r.TopMatch)end
+task.defer(function()if not r.Closing and g.Parent then g:CaptureFocus()end end)
+end
+end)
+game:GetService'ContextActionService':BindActionAtPriority(t,function(u,v)
+if v==Enum.UserInputState.Begin then
+r:Close(true)
+s.Cancel()
+end
+return Enum.ContextActionResult.Sink
+end,false,3000,Enum.KeyCode.Escape)
+task.defer(function()if not r.Closing and g.Parent then g:CaptureFocus()end end)
+return r
+end
+
 return b
 end
 
@@ -36180,63 +36222,312 @@ return ab end function a.ae()
 
 local aa=a.load'j'
 local ab={}
+
+local function contentId(ac)
+if type(ac)=='number'then
+assert(ac>0 and ac<math.huge and ac%1==0,'Banner.Image ID must be a positive integer')
+return'rbxassetid://'..string.format('%.0f',ac)
+end
+assert(type(ac)=='string','Banner.Image must be an image source or numeric asset ID')
+if ac:match'^%d+$'then return'rbxassetid://'..ac end
+local ad=ac:match'^https?://www%.roblox%.com/asset/%?id=(%d+)$'
+or ac:match'^https?://www%.roblox%.com/asset%?id=(%d+)$'
+if ad then return'rbxassetid://'..ad end
+assert(ac==''or ac:match'^rbxassetid://%d+$'or ac:match'^rbxasset://.+'
+or ac:match'^rbxgameasset://.+'or ac:match'^rbxthumb://.+',
+'Unsupported banner source; use a Roblox content ID or configure ResolveImage')
+return ac
+end
+
 function ab.Mount(ac,ad)
-local ae={Enabled=false,Title='Huss Hub',Image='',Height=80}
+local ae={Enabled=false,Title='',Image='',Height=80,ImageOnly=false,ScaleType='Fit'}
 local af=ac.UIElements.SideBar
 local ag=ac.UIElements.SideBarContainer.Content
 local ah,b=af.Size,ag.Size
 local g,k,m
+local n=0
+local o
+local function cancelLoad()
+n+=1
+if o then pcall(task.cancel,o);o=nil end
+end
 local function ensureFrame()
 if g then return end
-local n=ac.UIPadding/2
-g=aa.NewRoundFrame(ac.UICorner-n,'Squircle',{
-Name='HussHubBanner',Parent=ac.UIElements.SideBarContainer,
-Position=UDim2.fromOffset(n,-ah.Y.Offset),
-Size=UDim2.new(1,-n,0,ae.Height),ClipsDescendants=true,
+local p=ac.UIPadding/2
+g=aa.NewRoundFrame(ac.UICorner-p,'Squircle',{
+Name='SidebarBanner',Parent=ac.UIElements.SideBarContainer,
+Position=UDim2.fromOffset(p,0),
+Size=UDim2.new(1,-p,0,ae.Height),ClipsDescendants=true,
 ThemeTag={ImageColor3='WindowSearchBarBackground'},ImageTransparency=0,
 })
 k=aa.New('ImageLabel',{Name='BannerImage',Parent=g,
-Size=UDim2.fromScale(1,1),ScaleType=Enum.ScaleType.Crop,BackgroundTransparency=1,Visible=false})
+Size=UDim2.fromScale(1,1),ScaleType=Enum.ScaleType.Fit,BackgroundTransparency=1,Visible=false})
 m=aa.New('TextLabel',{Name='BannerTitle',Parent=g,
-Position=UDim2.fromOffset(n,0),Size=UDim2.new(1,-n*2,1,0),
-BackgroundTransparency=1,Text='Huss Hub',TextSize=18,
+Position=UDim2.fromOffset(p,0),Size=UDim2.new(1,-p*2,1,0),
+BackgroundTransparency=1,Text='',TextSize=18,
 TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,
 FontFace=Font.new(aa.Font,Enum.FontWeight.SemiBold),ThemeTag={TextColor3='Text'}})
 ac.UIElements.Banner=g
+g.Destroying:Connect(cancelLoad)
 end
-function ac.SetBanner(n,o)
-local p=table.clone(ae)
-if type(o)=='boolean'then p.Enabled=o
+function ac.SetBanner(p,q)
+local r=table.clone(ae)
+if type(q)=='boolean'then r.Enabled=q
 else
-assert(type(o)=='table','Banner expects a table or boolean')
-for q,r in pairs(o)do p[q]=r end
+assert(type(q)=='table','Banner expects a table or boolean')
+for s,t in pairs(q)do r[s]=t end
 end
-assert(type(p.Enabled)=='boolean','Banner.Enabled must be boolean')
-assert(type(p.Title)=='string','Banner.Title must be a string')
-assert(type(p.Height)=='number'and p.Height==p.Height and p.Height>=24 and p.Height<=240,'Banner.Height must be 24 to 240 pixels')
-local q=p.Image
-if type(q)=='number'then q='rbxassetid://'..tostring(q)end
-assert(type(q)=='string'and(q==''or q:match'^rbxassetid://%d+$'or q:match'^rbxasset://'),'Banner.Image expects a Roblox content ID')
-p.Image=q;ae=p;n.BannerConfig=ae
+assert(type(r.Enabled)=='boolean','Banner.Enabled must be boolean')
+assert(type(r.Title)=='string','Banner.Title must be a string')
+assert(type(r.ImageOnly)=='boolean','Banner.ImageOnly must be boolean')
+assert(r.ScaleType=='Fit'or r.ScaleType=='Crop','Banner.ScaleType must be Fit or Crop (never Stretch)')
+assert(type(r.Height)=='number'and r.Height==r.Height and r.Height>=24 and r.Height<=240,'Banner.Height must be 24 to 240 pixels')
+if r.ResolveImage==false then r.ResolveImage=nil end
+assert(r.ResolveImage==nil or type(r.ResolveImage)=='function','Banner.ResolveImage must be a function or false')
+local s=r.Image
+assert(type(s)=='string'or type(s)=='number','Banner.Image must be a string or number')
+
+local t=not r.ResolveImage and contentId(s)or nil
+cancelLoad()
+ae=r;p.BannerConfig=table.clone(ae)
 if ae.Enabled then
 ensureFrame();g.Visible=true;g.Size=UDim2.new(1,-ac.UIPadding/2,0,ae.Height)
-m.Text=ae.Title;k.Image=q;k.Visible=q~=''
-local r=ae.Height+6
-af.Size=ah-UDim2.fromOffset(0,r)
-ag.Size=b-UDim2.fromOffset(0,r)
+g.ImageTransparency=ae.ImageOnly and 1 or 0
+m.Text=ae.Title;m.Visible=not ae.ImageOnly and ae.Title~=''
+k.Image='';k.Visible=false;k.ScaleType=Enum.ScaleType[ae.ScaleType]
+local u=ae.Height+6
+af.Size=ah-UDim2.fromOffset(0,u)
+ag.Size=b-UDim2.fromOffset(0,u)
+ac.BannerLoadStatus=s==''and'Idle'or'Loading'
+if s~=''then
+local v=n
+local w=ae.ResolveImage
+o=task.defer(function()
+local x,y=pcall(function()return t or contentId(w(s))end)
+if v~=n or not g.Parent or ac.Destroyed then return end
+o=nil
+if x then k.Image=y;k.Visible=y~='';ac.BannerLoadStatus='Assigned'
+else ac.BannerLoadStatus='Failed'end
+end)
+end
 else
+ac.BannerLoadStatus='Idle'
 if g then g.Visible=false end
 af.Size=ah;ag.Size=b
 end
-return n
+return p
 end
 if ad==true then ac:SetBanner(true)
 elseif type(ad)=='table'then
-local n=table.clone(ad);if n.Enabled==nil then n.Enabled=true end
-ac:SetBanner(n)
-else ac.BannerConfig=ae end
+local p=table.clone(ad);if p.Enabled==nil then p.Enabled=true end
+ac:SetBanner(p)
+else ac.BannerConfig=table.clone(ae)end
 end
 return ab end function a.af()
+
+
+local aa=a.load'j'
+local ab=game:GetService'RunService'
+local ac=game:GetService'UserInputService'
+local ad=game:GetService'GuiService'
+local ae={}
+local af='__winduiWindowState'
+local function finite(ag)return type(ag)=='number'and ag==ag and math.abs(ag)<math.huge end
+local function key(ag)return typeof(ag)=='EnumItem'and ag.EnumType==Enum.KeyCode and ag~=Enum.KeyCode.Unknown end
+
+function ae.Mount(ag,ah,b)
+assert(ab:IsStudio(),'StudioFeatures is restricted to owned Studio testing places')
+assert(type(ah)=='table','StudioFeatures expects a table')
+assert(ah.RememberWindow==nil or type(ah.RememberWindow)=='boolean','RememberWindow must be boolean')
+assert(ah.ReducedMotion==nil or type(ah.ReducedMotion)=='boolean','ReducedMotion must be boolean')
+local g=ah.SearchShortcut
+if g==true then g={KeyCode=Enum.KeyCode.F,Modifier=Enum.KeyCode.LeftControl}end
+if g then
+assert(type(g)=='table'and key(g.KeyCode),'SearchShortcut.KeyCode must be a KeyCode')
+assert(g.Modifier==nil or key(g.Modifier),'SearchShortcut.Modifier must be a KeyCode')
+end
+local k=ah.RememberWindow==true
+local m=ag.UIElements.Main
+local n=true
+local o=0
+local p={}
+local q=setmetatable({},{__mode='k'})
+local r=ag:GetUIScale()
+local function connect(s,t)
+local u=s:Connect(t);table.insert(p,u);return u
+end
+local function scroll(s,t)
+local u=s.UIElements.ContainerFrame
+u.CanvasPosition=Vector2.new(0,math.clamp(t,0,math.max(0,u.AbsoluteCanvasSize.Y-u.AbsoluteWindowSize.Y)))
+end
+function ag.SetReducedMotion(s,t)
+assert(type(t)=='boolean','ReducedMotion must be boolean')
+aa.ReducedMotion=t
+s.ReducedMotion=t
+end
+ag:SetReducedMotion(ah.ReducedMotion==true)
+
+function ag.CaptureWindowState(s)
+local t=b.ScreenGui.AbsoluteSize
+if t.X<=0 or t.Y<=0 then return nil end
+local u=s.Position
+local v={Version=1,Position={X=u.X.Scale+u.X.Offset/t.X,Y=u.Y.Scale+u.Y.Offset/t.Y},
+Size={X=s.Size.X.Scale*t.X+s.Size.X.Offset,Y=s.Size.Y.Scale*t.Y+s.Size.Y.Offset},Tabs={}}
+for w,x in ipairs(s.TabModule.Tabs)do
+v.Tabs[tostring(w)]={Title=x.Title,Y=x.UIElements.ContainerFrame.CanvasPosition.Y}
+if w==s.CurrentTab then v.ActiveTab={Index=w,Title=x.Title}end
+end
+return v
+end
+
+function ag.ClampWindowGeometry(s,t)
+if s.IsFullscreen or not n then return end
+local u=b.ScreenGui.AbsoluteSize
+if u.X<=0 or u.Y<=0 then return end
+local v=type(t)=='table'and type(t.Size)=='table'and t.Size or{}
+local w=finite(v.X)and v.X or s.Size.X.Offset
+local x=finite(v.Y)and v.Y or s.Size.Y.Offset
+w=math.clamp(w,s.MinSize.X,s.MaxSize.X)
+x=math.clamp(x,s.MinSize.Y,s.MaxSize.Y)
+
+local y=math.min(r,(u.X-16)/w,(u.Y-16)/x)
+y=math.max(0.1,y)
+if math.abs(s:GetUIScale()-y)>0.001 then s:SetUIScale(y)end
+local z=type(t)=='table'and type(t.Position)=='table'and t.Position or{}
+local A=finite(z.X)and z.X or s.Position.X.Scale+s.Position.X.Offset/u.X
+local B=finite(z.Y)and z.Y or s.Position.Y.Scale+s.Position.Y.Offset/u.Y
+local C=math.min(0.5,w*y/u.X/2)
+local D=math.min(0.5,x*y/u.Y/2)
+s.Position=UDim2.fromScale(math.clamp(A,C,1-C),math.clamp(B,D,1-D))
+m.Position=s.Position
+local E=UDim2.fromOffset(w,x)
+if s.Size~=E then
+if s.Closed then s.Size=E else s:SetSize(E)end
+end
+end
+
+function ag.RestoreWindowState(s,t)
+if not k or type(t)~='table'or t.Version~=1 then return false end
+s:ClampWindowGeometry(t)
+o+=1;local u=o
+local v=type(t.ActiveTab)=='table'and t.ActiveTab
+local w
+if v and finite(v.Index)and v.Index%1==0 then
+local x=s.TabModule.Tabs[v.Index]
+if x and not x.Locked and x.Title==v.Title then w=v.Index end
+end
+if not w and v and type(v.Title)=='string'then
+for x,y in ipairs(s.TabModule.Tabs)do
+if y.Title==v.Title and not y.Locked then
+if w then w=nil;break end
+w=x
+end
+end
+end
+if w then s:SelectTab(w)end
+task.defer(function()
+ab.Heartbeat:Wait()
+if not n or u~=o then return end
+if type(t.Tabs)=='table'then
+for x,y in ipairs(s.TabModule.Tabs)do
+local z=t.Tabs[tostring(x)]
+if type(z)=='table'and z.Title==y.Title and finite(z.Y)then scroll(y,z.Y)end
+end
+end
+end)
+return true
+end
+
+local function capture(s)
+if not k or not s or type(s.Get)~='function'or type(s.Set)~='function'or ag.IsFullscreen then return false end
+local t=s:Get(af)
+if t~=nil and(type(t)~='table'or t.Version~=1)then return false end
+s:Set(af,ag:CaptureWindowState())
+return true
+end
+local function bind(s)
+if not k or not s or q[s]then return end
+if type(s.Get)~='function'or type(s.Set)~='function'then return end
+local t={Save=s.Save,Load=s.Load}
+q[s]=t
+if type(s.Save)=='function'then
+local u=s.Save
+s.Save=function(v,...)capture(v);return u(v,...)end
+end
+if type(s.Load)=='function'then
+local u=s.Load
+s.Load=function(v,...)
+local w=table.pack(u(v,...))
+if w[1]~=false then ag:RestoreWindowState(v:Get(af))end
+return table.unpack(w,1,w.n)
+end
+end
+end
+function ag.SaveWindowState(s)
+local t=s.CurrentConfig
+if not capture(t)then return false,'No supported profile, or incompatible stored state retained'end
+if type(t.Save)=='function'then return pcall(t.Save,t)end
+return true
+end
+local s=ag.SetCurrentConfig
+function ag.SetCurrentConfig(t,u)s(t,u);bind(u)end
+bind(ag.CurrentConfig)
+
+local t,u=ag.Open,ag.Close
+function ag.Open(v)
+if k then v:ClampWindowGeometry()end
+return t(v)
+end
+function ag.Close(v)
+o+=1
+if v.CurrentSearch and v.CurrentSearch.Keyboard and not v.CurrentSearch.Closing then v.CurrentSearch:Close(true)end
+if k then v:SaveWindowState()end
+return u(v)
+end
+if k then connect(b.ScreenGui:GetPropertyChangedSignal'AbsoluteSize',function()ag:ClampWindowGeometry()end)end
+
+if g and ag.OpenSearch then
+connect(ac.InputBegan,function(v,w)
+if w or not n or ag.Closed or ag.Destroyed or ac:GetFocusedTextBox()or ad.MenuIsOpen then return end
+if v.KeyCode~=g.KeyCode or(g.Modifier and not ac:IsKeyDown(g.Modifier))then return end
+local x={Tab=ag.CurrentTab,Scroll={},Focus=ad.SelectedObject}
+for y,z in ipairs(ag.TabModule.Tabs)do x.Scroll[y]=z.UIElements.ContainerFrame.CanvasPosition.Y end
+local y=ag:OpenSearch()
+y:EnableKeyboard{
+Select=function(z)
+local A=ag.TabModule.Tabs[z.Tab]
+if not A or A.Locked then return end
+ag:SelectTab(z.Tab)
+local B=z.Element and A.Elements[z.Element]
+if B and B.ElementFrame then
+task.defer(function()
+ab.Heartbeat:Wait()
+if not n or y.Closing or not B.ElementFrame.Parent then return end
+local C=A.UIElements.ContainerFrame
+local D=ag:GetUIScale()
+scroll(A,C.CanvasPosition.Y+(B.ElementFrame.AbsolutePosition.Y-C.AbsolutePosition.Y)/D-C.UIPadding.PaddingTop.Offset)
+end)
+end
+end,
+Cancel=function()
+if not n then return end
+local z=x.Tab and ag.TabModule.Tabs[x.Tab]
+if z and not z.Locked then ag:SelectTab(x.Tab)end
+for A,B in pairs(x.Scroll)do local C=ag.TabModule.Tabs[A];if C then scroll(C,B)end end
+if x.Focus and x.Focus.Parent then ad.SelectedObject=x.Focus else ad.SelectedObject=nil end
+end,
+}
+end)
+end
+connect(m.Destroying,function()
+n=false;o+=1
+for v,w in ipairs(p)do w:Disconnect()end
+for v,w in pairs(q)do v.Save=w.Save;v.Load=w.Load end
+if ag.CurrentSearch and ag.CurrentSearch.Keyboard and not ag.CurrentSearch.Closing then ag.CurrentSearch:Close(true)end
+aa.ReducedMotion=false
+end)
+end
+return ae end function a.ag()
 
 
 
@@ -36267,6 +36558,7 @@ local o=a.load'y'
 
 
 return function(p)
+ag.ReducedMotion=false
 local q={
 Title=p.Title or"UI Library",
 Author=p.Author,
@@ -36449,7 +36741,7 @@ Size=UDim2.new(
 1,
 q.ScrollBarEnabled and-3-(q.UIPadding/2)or 0,
 1,
-not q.HideSearchBar and-45 or 0
+0
 ),
 Position=UDim2.new(0,0,1,0),
 AnchorPoint=Vector2.new(0,1),
@@ -36502,7 +36794,7 @@ Visible=true,
 ah("Frame",{
 Name="Content",
 BackgroundTransparency=1,
-Size=UDim2.new(1,0,1,not q.HideSearchBar and-45-q.UIPadding or-q.UIPadding/2),
+Size=UDim2.new(1,0,1,-q.UIPadding/2),
 Position=UDim2.new(0,0,1,-q.UIPadding/2),
 AnchorPoint=Vector2.new(0,1),
 }),
@@ -37565,7 +37857,7 @@ ag.SafeCallback(q.OnOpenCallback)
 end)
 end
 
-task.wait(0.06)
+task.wait(ag.MotionDuration(0.06))
 q.Closed=false
 
 q.UIElements.Main.Size=UDim2.new(q.Size.X.Scale,q.Size.X.Offset,0,100)
@@ -37727,7 +38019,7 @@ K:Set(false)
 q.CanResize=false
 
 task.spawn(function()
-task.wait(0.4)
+task.wait(ag.MotionDuration(0.4))
 
 if not q.Closed then
 return
@@ -37754,7 +38046,7 @@ end
 
 q.Destroyed=true
 
-task.wait(0.4)
+task.wait(ag.MotionDuration(0.4))
 
 p.WindUI.ScreenGui:Destroy()
 p.WindUI.NotificationGui:Destroy()
@@ -38373,6 +38665,7 @@ end)
 if not q.HideSearchBar then
 local U=a.load'ad'
 local V=false
+local W
 
 
 
@@ -38393,17 +38686,30 @@ local V=false
 
 
 
+local X=q.UIElements.Main.Main.Topbar
+local Y=g("Search","search",X,true)
+Y.Size=UDim2.fromOffset(q.SideBarWidth-q.UIPadding/2,39)
+Y.AnchorPoint=Vector2.new(1,0.5)
+local function PositionSearch()
 
-local W=g("Search","search",q.UIElements.SideBarContainer,true)
-W.Size=UDim2.new(1,-q.UIPadding/2,0,39)
-W.Position=UDim2.new(0,q.UIPadding/2,0,0)
+local Z=X.Right.AbsoluteSize.X/p.WindUI.UIScale
+if q.Topbar.ButtonsType=="Default"then
+Y.Position=UDim2.new(1,-Z-9,0.5,0)
+else
+Y.Position=UDim2.new(1,0,0.5,0)
+end
+end
+ag.AddSignal(X.Right:GetPropertyChangedSignal"AbsoluteSize",PositionSearch)
+ag.AddSignal(p.WindUI.ScreenGui:GetPropertyChangedSignal"AbsoluteSize",PositionSearch)
+PositionSearch()
+q.UIElements.Search=Y
 
-ag.AddSignal(W.MouseButton1Click,function()
+function q.OpenSearch(Z)
 if V then
-return
+return W
 end
 
-U.new(q.TabModule,q.UIElements.Main,function()
+W=U.new(q.TabModule,q.UIElements.Main,function()
 
 V=false
 if q.Resizable then
@@ -38418,6 +38724,11 @@ w.Active=true
 
 V=true
 q.CanResize=false
+q.CurrentSearch=W
+return W
+end
+ag.AddSignal(Y.MouseButton1Click,function()
+q:OpenSearch()
 end)
 end
 
@@ -38460,6 +38771,9 @@ end a.load'ae'
 
 
 .Mount(q,p.Banner)
+if p.StudioFeatures then a.load'af'
+.Mount(q,p.StudioFeatures,p.WindUI)
+end
 return q
 end end end
 
@@ -38767,7 +39081,7 @@ aa:SetTheme"Dark"
 aa:SetLanguage(aj.Language)
 
 function aa.CreateWindow(o,p)
-local q=a.load'af'
+local q=a.load'ag'
 
 if not ae:IsStudio()and writefile then
 if not isfolder"WindUI"then
