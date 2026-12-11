@@ -1,5 +1,9 @@
 #!/bin/bash
 
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p dist
+
 MODE=${1:-"build"}
 
 P='\033[38;2;48;255;106m'
@@ -24,7 +28,7 @@ else
     PREFIX="${B}[ BUILD ]${R}"
 fi
 
-OUTPUT="dist/main.lua"
+OUTPUT=${OUTPUT_FILE:-"dist/main.lua"}
 CONFIG="build/darklua.dev.config.json"
 
 PKG=$(node -e "const p=require('./package.json');console.log(JSON.stringify({v:p.version||'',d:p.description||'',r:p.repository||'',s:p.discord||'',l:p.license||''}))")
@@ -46,9 +50,11 @@ h=h.replace(/{{VERSION}}/g,'$VER')
 console.log(h);
 ")
 
-START=$(date +%s%N)
+START=$(node -p "Date.now()")
+set +e
 DARKLUA_OUT=$(darklua process "$INPUT" dist/temp.lua --config "$CONFIG" 2>&1)
 DARKLUA_EXIT=$?
+set -e
 
 if [ $DARKLUA_EXIT -ne 0 ]; then
     echo -e "${E}[ × ]${R} DarkLua failed"
@@ -57,8 +63,8 @@ if [ $DARKLUA_EXIT -ne 0 ]; then
     exit 1
 fi
 
-END=$(date +%s%N)
-TIME=$((($END - $START) / 1000000))
+END=$(node -p "Date.now()")
+TIME=$((END - START))
 
 echo "$HEADER" > "$OUTPUT"
 echo "" >> "$OUTPUT"
@@ -70,7 +76,7 @@ SIZE=$(($(wc -c < "$OUTPUT") / 1024))
 echo ""
 echo -e "[ $(date '+%H:%M:%S') ]"
 echo -e "${P}[ ✓ ]${R} $PREFIX"
-echo -e "${P}[ > ]${R} WindUI Build completed successfully"
+echo -e "${P}[ > ]${R} Huss WindUI build completed successfully"
 echo -e "${P}[ > ]${R} Version: ${VER}"
 echo -e "${P}[ > ]${R} Time taken: ${TIME}ms"
 echo -e "${P}[ > ]${R} Size: ${SIZE}KB"

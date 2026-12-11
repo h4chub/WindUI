@@ -1,0 +1,1 @@
+Studio-only test code is excluded from production. The legacy folder preserves the initial prototype harnesses; their module paths need adaptation to this upstream-layout fork before reuse. No Studio packaging architecture is part of the production build.

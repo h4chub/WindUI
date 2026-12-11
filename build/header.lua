@@ -1,15 +1,8 @@
 --[[
-     _      ___         ____  ______
-    | | /| / (_)__  ___/ / / / /  _/
-    | |/ |/ / / _ \/ _  / /_/ // /  
-    |__/|__/_/_//_/\_,_/\____/___/
-    
-    v{{VERSION}}  |  {{BUILD_DATE}}  |  {{DESCRIPTION}}
-    
-    To view the source code, see the `src/` folder on the official GitHub repository.
-    
-    Author: Footagesus (Footages, .ftgs, oftgs)
-    Github: {{REPOSITORY}}
-    Discord: {{DISCORD}}
-    License: {{LICENSE}}
+Huss WindUI v{{VERSION}} | {{BUILD_DATE}}
+Maintained fork: {{REPOSITORY}}
+Original WindUI by Footagesus (Footages, .ftgs, oftgs).
+Copyright (c) 2026 Footages. MIT License; see LICENSE.
+Huss modifications: components, motion, cleanup, typography and themes.
+This development release has not received visual or interaction approval.
 ]]

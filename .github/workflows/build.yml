@@ -1,45 +1,43 @@
-name: Build WindUI (main)
-
+name: Build Huss WindUI
 on:
   push:
-    branches: ["main"]
-
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           submodules: recursive
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
+      - uses: actions/setup-node@v4
         with:
-          node-version: 18
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Setup Lua
-        uses: leafo/gh-actions-lua@v11
-        with:
-          luaVersion: "5.1"
-
-      - name: Setup Aftman
-        uses: ok-nick/setup-aftman@v0.3.0
-
-      - name: Install Rojo, Lune and DarkLua
-        run: aftman install
-
-      - name: Run build
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - uses: ok-nick/setup-aftman@v0.3.0
+      - run: aftman install
+      - name: Build the standalone library with upstream DarkLua tooling
         run: npm run build
-
-      - name: Commit dist/main.lua back to repo
+      - name: Verify library boundaries and checksums
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add dist/main.lua
-          git commit -m "[AUTO] Upload built main.lua" || exit 0
-          git push
+          python3 build/check.py
+          (cd dist && sha256sum main.lua > main.lua.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: huss-windui-0.1.0-dev
+          path: |
+            dist/main.lua
+            dist/main.lua.sha256
+            LICENSE
+      - name: Keep the generated bundle beside its source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dist/main.lua dist/main.lua.sha256 build/package.lua
+          if ! git diff --cached --quiet; then
+            git commit -m 'build: bundle Huss WindUI 0.1.0-dev'
+            git push
+          fi

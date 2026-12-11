@@ -1,3 +1,14 @@
+# Huss WindUI changelog
+
+## 0.1.0-dev
+
+- Established the official h4chub/WindUI fork, preserving upstream history and MIT license.
+- Transferred source-level motion, cleanup, typography, native toggle, lazy components and provisional themes.
+- Kept the original DarkLua build path. Production library, application and Studio tests have separate entry points.
+- Development preview only; full interaction and comparative performance validation remain pending.
+
+## Upstream changelog
+
 # 1.6.66
 
 ## Changelog
