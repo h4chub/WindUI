@@ -163,7 +163,7 @@ function Section.New(SectionConfig, Parent, Folder, UIScale, Window)
     end)
     
     if SectionModule.Opened then
-        Creator.Spawn(function()
+        task.spawn(function()
             task.wait()
             SectionModule:Open()
         end)

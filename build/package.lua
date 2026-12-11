@@ -1,9 +1,8 @@
 -- Generated from package.json | build/build.sh
-
-return [[
+return [=[
 {
   "name": "huss-windui",
-  "version": "0.2.0-dev",
+  "version": "0.2.1-dev",
   "main": "./dist/main.lua",
   "repository": "https://github.com/h4chub/WindUI",
   "author": "Huss Hub contributors; original WindUI by Footagesus",
@@ -32,4 +31,4 @@ return [[
     "concurrently": "^9.2.0"
   }
 }
-]]
+]=]

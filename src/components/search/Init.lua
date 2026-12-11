@@ -17,7 +17,7 @@ function SearchBar.new(TabModule, Parent, OnClose)
 	local SearchBarModule = {
 		IconSize = 18,
 		Padding = 14,
-		Radius = 12,
+		Radius = 22,
 		Width = 400,
 		MaxHeight = 380,
 
@@ -26,7 +26,7 @@ function SearchBar.new(TabModule, Parent, OnClose)
 
 	local TextBox = New("TextBox", {
 		Text = "",
-		PlaceholderText = "Find a tool or setting...",
+		PlaceholderText = "Search...",
 		ThemeTag = {
 			PlaceholderColor3 = "Placeholder",
 			TextColor3 = "Text",
@@ -38,7 +38,7 @@ function SearchBar.new(TabModule, Parent, OnClose)
 		BackgroundTransparency = 1,
 		TextXAlignment = "Left",
 		FontFace = Font.new(Creator.Font, Enum.FontWeight.Regular),
-		TextSize = 15,
+		TextSize = 18,
 	})
 
 	local CloseIconData = Creator.Icon("x")
@@ -441,7 +441,7 @@ function SearchBar.new(TabModule, Parent, OnClose)
 	end)
 
 	function SearchBarModule:Open()
-		Creator.Spawn(function()
+		task.spawn(function()
 			SearchFrame.Frame.Visible = true
 			SearchFrameContainer.Visible = true
 			Tween(SearchFrameContainer.UIScale, 0.12, { Scale = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
@@ -449,7 +449,7 @@ function SearchBar.new(TabModule, Parent, OnClose)
 	end
 
 	function SearchBarModule:Close(IsDestroy)
-		Creator.Spawn(function()
+		task.spawn(function()
 			OnClose()
 			SearchFrame.Frame.Visible = false
 			Tween(SearchFrameContainer.UIScale, 0.12, { Scale = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()

@@ -30,7 +30,6 @@ local TabModule = {
 
 function TabModule.Init(WindowTable, WindUITable, ToolTipParent, TabHighlight)
 	Window = WindowTable
- table.clear(TabModule.Tabs);table.clear(TabModule.Containers);TabModule.TabCount=0;TabModule.SelectedTab=nil
 	WindUI = WindUITable
 	TabModule.ToolTipParent = ToolTipParent
 	TabModule.TabHighlight = TabHighlight
@@ -60,7 +59,7 @@ function TabModule.New(Config, UIScale)
 		ContainerFrame = nil,
 		UICorner = Window.UICorner - (Window.UIPadding / 2),
 
-		Gap = 7,
+		Gap = Window.NewElements and 1 or 6,
 
 		TabPaddingX = 4 + (Window.UIPadding / 2),
 		TabPaddingY = 3 + (Window.UIPadding / 2),
@@ -166,11 +165,6 @@ function TabModule.New(Config, UIScale)
 			}),
 		}),
 	}, true)
-
- Tab.UIElements.SelectionRail=New('Frame',{Name='SelectionRail',Parent=Tab.UIElements.Main,
-  Size=UDim2.fromOffset(3,6),Position=UDim2.fromScale(0,0.5),AnchorPoint=Vector2.new(0,0.5),
-  BackgroundTransparency=1,ThemeTag={BackgroundColor3='Primary'}},
-  {New('UICorner',{CornerRadius=UDim.new(1,0)})})
 
 	local TextOffset = 0
 	local Icon
@@ -281,7 +275,7 @@ function TabModule.New(Config, UIScale)
 		}),
 	})
 
-	-- Creator.AddSignal(Tab.UIElements.ContainerFrame.UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
+	-- Tab.UIElements.ContainerFrame.UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
 	--     Tab.UIElements.ContainerFrame.CanvasSize = UDim2.new(0,0,0,Tab.UIElements.ContainerFrame.UIListLayout.AbsoluteContentSize.Y+Window.UIPadding*2)
 	-- end)
 
@@ -378,7 +372,7 @@ function TabModule.New(Config, UIScale)
 	if Tab.Desc then
 		Creator.AddSignal(Tab.UIElements.Main.InputBegan, function()
 			IsHovering = true
-			hoverTimer = Creator.Spawn(function()
+			hoverTimer = task.spawn(function()
 				task.wait(0.35)
 				if IsHovering and not ToolTip then
 					ToolTip = CreateToolTip(Tab.Desc, TabModule.ToolTipParent, true)
@@ -442,7 +436,7 @@ function TabModule.New(Config, UIScale)
 			),
 		}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
 
-		Creator.Spawn(function()
+		task.spawn(function()
 			task.wait(0.48)
 
 			if Tab.Elements[elemindex].Highlight then
@@ -512,8 +506,7 @@ function TabModule.New(Config, UIScale)
 		return TabModule:SelectTab(Tab.Index)
 	end
 
-	Creator.Spawn(function()
-        if #Tab.Elements>0 then return end
+	task.spawn(function()
 		local EmptyPageIcon
 		if Tab.CustomEmptyPage.Icon then
 			EmptyPageIcon =
@@ -570,18 +563,17 @@ function TabModule.New(Config, UIScale)
 			}) or nil,
 		})
 
-		-- Creator.AddSignal(Empty.TextLabel:GetPropertyChangedSignal("TextBounds"), function()
+		-- Empty.TextLabel:GetPropertyChangedSignal("TextBounds"):Connect(function()
 		--     Empty.TextLabel.Size = UDim2.new(0,Empty.TextLabel.TextBounds.X,0,Empty.TextLabel.TextBounds.Y)
 		-- end)
 
 		local CreationConn
 		CreationConn = Creator.AddSignal(Tab.UIElements.ContainerFrame.ChildAdded, function()
 			Empty.Visible = false
-			Creator.ReleaseSignal(CreationConn)
+			CreationConn:Disconnect()
 		end)
 	end)
 
- if Window.Sidebar then Window:RefreshSidebarLayout(false) end
 	return Tab
 end
 
@@ -590,7 +582,7 @@ function TabModule:OnChange(func)
 end
 
 function TabModule:SelectTab(TabIndex)
-	if TabModule.Tabs[TabIndex] and not TabModule.Tabs[TabIndex].Locked then
+	if not TabModule.Tabs[TabIndex].Locked then
 		TabModule.SelectedTab = TabIndex
 
 		for _, TabObject in next, TabModule.Tabs do
@@ -612,8 +604,6 @@ function TabModule:SelectTab(TabIndex)
 					}, 0.15)
 				end
 				TabObject.Selected = false
-                Creator.Tween(TabObject.UIElements.SelectionRail,0.14,{BackgroundTransparency=1,Size=UDim2.fromOffset(3,6)}):Play()
-                if TabObject.UIElements.Icon and not TabObject.IconColor then Creator.SetThemeTag(TabObject.UIElements.Icon.ImageLabel,{ImageColor3='TabIcon'},0.14) end
 			end
 		end
 		Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Main, {
@@ -634,15 +624,21 @@ function TabModule:SelectTab(TabIndex)
 			}, 0.15)
 		end
 		TabModule.Tabs[TabIndex].Selected = true
-        Creator.Tween(TabModule.Tabs[TabIndex].UIElements.SelectionRail,0.18,{BackgroundTransparency=0,Size=UDim2.fromOffset(3,20)}):Play()
-        if TabModule.Tabs[TabIndex].UIElements.Icon and not TabModule.Tabs[TabIndex].IconColor then Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Icon.ImageLabel,{ImageColor3='Primary'},0.14) end
 
+		task.spawn(function()
+			for _, ContainerObject in next, TabModule.Containers do
+				ContainerObject.AnchorPoint = Vector2.new(0, 0.05)
+				ContainerObject.Visible = false
+			end
+			TabModule.Containers[TabIndex].Visible = true
+			local TweenService = game:GetService("TweenService")
 
-  for _, container in pairs(TabModule.Containers) do container.Visible = false end
-  local container = TabModule.Containers[TabIndex]
-  container.AnchorPoint = Vector2.new(0,0.012)
-  container.Visible = true
-  Creator.Tween(container,0.16,{AnchorPoint=Vector2.new(0,0)}):Play()
+			local tweenInfo = TweenInfo.new(0.15, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+			local tween = TweenService:Create(TabModule.Containers[TabIndex], tweenInfo, {
+				AnchorPoint = Vector2.new(0, 0),
+			})
+			tween:Play()
+		end)
 
 		TabModule.OnChangeFunc(TabIndex)
 	end

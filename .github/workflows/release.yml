@@ -22,6 +22,7 @@ jobs:
       - run: npm run build
       - run: |
           python3 build/check.py
+          python3 build/check_visual_lock.py
           (cd dist && sha256sum main.lua > main.lua.sha256)
       - uses: softprops/action-gh-release@v2
         with:

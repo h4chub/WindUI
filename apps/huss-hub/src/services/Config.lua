@@ -1,13 +1,13 @@
 local Http = game:GetService('HttpService')
 local Config = {}; Config.__index=Config
 Config.SchemaVersion=1
-Config.Defaults={theme='Graphite',accent='84FF4D',speed=1,scale=1,transparency=0.04,notifications=true,
+Config.Defaults={theme='Dark',accent='0091FF',speed=1,scale=1,transparency=0.04,notifications=true,
  reducedMotion=false,highContrast=false,hideKey='RightShift',fps=false,crosshair=false,sidebar=false}
 local function copy(t) local r={} for k,v in pairs(t) do r[k]=v end return r end
 local keyNames={}
 for _,key in ipairs(Enum.KeyCode:GetEnumItems()) do keyNames[key.Name]=true end
 local function valid(k,v)
- if k=='theme' then return v=='Graphite' or v=='Midnight' end
+ if k=='theme' then return type(v)=='string' and ({Dark=true,Light=true,Rose=true,Plant=true,Red=true,Indigo=true,Sky=true,Violet=true,Amber=true,Emerald=true,Midnight=true,Crimson=true,MonokaiPro=true,CottonCandy=true,Graphite=true})[v]==true end
  if k=='accent' then return type(v)=='string' and #v==6 and v:match('^%x+$')~=nil end
  if k=='hideKey' then return type(v)=='string' and v~='Unknown' and keyNames[v]==true end
  if k=='speed' then return type(v)=='number' and v==v and v>=0.5 and v<=2 end

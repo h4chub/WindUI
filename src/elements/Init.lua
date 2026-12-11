@@ -1,23 +1,23 @@
 return {
 	Elements = {
-		Paragraph = function() return require("./Paragraph") end,
-		Button = function() return require("./Button") end,
-		Toggle = function() return require("./Toggle") end,
-		Slider = function() return require("./Slider") end,
-		ProgressBar = function() return require("./ProgressBar") end,
-		Keybind = function() return require("./Keybind") end,
-		Input = function() return require("./Input") end,
-		Dropdown = function() return require("./Dropdown") end,
-		Code = function() return require("./Code") end,
-		Colorpicker = function() return require("./Colorpicker") end,
-		Section = function() return require("./Section") end,
-		Divider = function() return require("./Divider") end,
-		Space = function() return require("./Space") end,
-		Image = function() return require("./Image") end,
-		Group = function() return require("./Group") end,
-		HStack = function() return require("./HStack") end,
-		VStack = function() return require("./VStack") end,
-		Viewport = function() return require("./Viewport") end,
+		Paragraph = require("./Paragraph"),
+		Button = require("./Button"),
+		Toggle = require("./Toggle"),
+		Slider = require("./Slider"),
+		ProgressBar = require("./ProgressBar"),
+		Keybind = require("./Keybind"),
+		Input = require("./Input"),
+		Dropdown = require("./Dropdown"),
+		Code = require("./Code"),
+		Colorpicker = require("./Colorpicker"),
+		Section = require("./Section"),
+		Divider = require("./Divider"),
+		Space = require("./Space"),
+		Image = require("./Image"),
+		Group = require("./Group"),
+		HStack = require("./HStack"),
+		VStack = require("./VStack"),
+		Viewport = require("./Viewport"),
 		--Video       = require("./Video"),
 	},
 	Load = function(tbl, Container, Elements, Window, WindUI, OnElementCreateFunction, ElementsModule, UIScale, Tab)
@@ -35,8 +35,7 @@ return {
 				config.UIScale = UIScale
 				config.ElementsModule = ElementsModule
 
-				local component = type(module)=="function" and module() or module
-                local _elementInstance, content = component:New(config)
+				local _elementInstance, content = module:New(config)
 
 				if config.Flag and typeof(config.Flag) == "string" then
 					if Window.CurrentConfig then

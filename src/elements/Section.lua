@@ -12,8 +12,8 @@ function Element:New(Config)
 		Icon = Config.Icon,
 		IconThemed = Config.IconThemed,
 		TextXAlignment = Config.TextXAlignment or "Left",
-		TextSize = Config.TextSize or 16,
-		DescTextSize = Config.DescTextSize or 13,
+		TextSize = Config.TextSize or 19,
+		DescTextSize = Config.DescTextSize or 16,
 		Box = Config.Box or false,
 		BoxBorder = Config.BoxBorder or false,
 		FontWeight = Config.FontWeight or Enum.FontWeight.SemiBold,
@@ -209,13 +209,13 @@ function Element:New(Config)
 		}),
 	})
 
-	-- Creator.AddSignal(Section.UIElements.Main:GetPropertyChangedSignal("TextBounds"), function()
+	-- Section.UIElements.Main:GetPropertyChangedSignal("TextBounds"):Connect(function()
 	--     Section.UIElements.Main.Size = UDim2.new(1,0,0,Section.UIElements.Main.TextBounds.Y)
 	-- end)
 
 	Section.ElementFrame = Main
 
-	Creator.AddSignal(Main.Outline.Top:GetPropertyChangedSignal("AbsoluteSize"), function()
+	Main.Outline.Top:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		Main.Outline.Content.Position = UDim2.new(0, 0, 0, (Main.Outline.Top.AbsoluteSize.Y / Config.UIScale) + 10)
 
 		if Section.Opened then
@@ -349,7 +349,7 @@ function Element:New(Config)
 		end
 	end)
 
-	Creator.Spawn(function()
+	task.defer(function()
 		if Section.Expandable then
 			-- New("UIPadding", {
 			--     PaddingTop = UDim.new(0,4),

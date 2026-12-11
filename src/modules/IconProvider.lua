@@ -1,13 +1,15 @@
--- Huss: bundled Lucide only. No runtime network requests.
+-- Upstream icon resolver with the same six pinned packs, loaded locally.
 local IconModule = {
-	IconsType = "lucide",
-
-	New = nil,
-	IconThemeTag = nil,
-
-	Icons = { lucide = require("../assets/Lucide") },
+ IconsType='lucide', New=nil, IconThemeTag=nil,
+ Icons={
+  lucide=require('../Icons/lucide/dist/Icons'),
+  solar=require('../Icons/solar/dist/Icons'),
+  craft=require('../Icons/craft/dist/Icons'),
+  geist=require('../Icons/geist/dist/Icons'),
+  sfsymbols=require('../Icons/sfsymbols/dist/Icons'),
+  gravity=require('../Icons/gravity/dist/Icons'),
+ },
 }
-
 local function parseIconString(iconString)
 	if type(iconString) == "string" then
 		local splitIndex = iconString:find(":")

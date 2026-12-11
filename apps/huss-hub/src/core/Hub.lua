@@ -13,15 +13,13 @@ function Hub.Start(options)
  local perf=scope:Give(Performance.new())
  local registry=Registry.new()
  local ui=assert(options.Library,'Provide the pinned h4chub/WindUI library as options.Library')
+ local function paragraph(tab,title,body) return tab:Paragraph({Title=title,Desc=body}) end
  local startTime=os.clock();local heapBefore=gcinfo()
- local window=ui:CreateWindow({Title='Huss Hub',Author=Version.version,Size=UDim2.fromOffset(820,610),
-  MinSize=Vector2.new(640,450),MaxSize=Vector2.new(1200,850),SideBarWidth=212,
-  Banner={Title="Huss Hub",Subtitle="AUTHORIZED UTILITIES",Height=96},Radius=12,ElementsRadius=9,
-  Topbar={Height=54,ButtonsType='Default'},HideSearchBar=false,NewElements=false,AutoScale=true,
-  Transparent=true,Acrylic=false,User={Enabled=false},ToggleKey=Enum.KeyCode.RightShift,
-  OpenButton={Enabled=false,OnlyMobile=false},IgnoreAlerts=true,HidePanelBackground=false})
+ local window=ui:CreateWindow({Title='Huss Hub',Author=Version.version,
+  HideSearchBar=false,User={Enabled=false},ToggleKey=Enum.KeyCode.RightShift,
+  OpenButton={Enabled=false},Banner={Enabled=true,Title='Huss Hub',Height=80}})
  local app={UI=ui,Window=window,Config=settings,Registry=registry,Performance=perf,Scope=scope,
-  Version=Version,Controls={},Bindings={},Tabs={},Destroyed=false,Showcase=options.Showcase==true}
+  Version=Version,Controls={},Bindings={},Tabs={},Destroyed=false,Showcase=false}
  function app:Notify(title,content)
   if not self.Destroyed and settings.values.notifications then return ui:Notify({Title=title,Content=content,Duration=3}) end
  end
@@ -65,23 +63,22 @@ function Hub.Start(options)
  local environment=registry:Resolve(game.PlaceId,game.GameId)
  local builders={}
  builders.Home=function(tab)
-  tab:Section({Title='Your workspace, ready.',Desc='A quieter interface for the tools you use.',TextSize=25,DescTextSize=14})
-  ui:Card(tab,'Framework preview','Huss Hub '..Version.version..'\nSource-level WindUI fork. Visual direction is awaiting your approval.','DEVELOPMENT')
+  tab:Section({Title='Your workspace, ready.',Desc='A quieter interface for the tools you use.'})
+  paragraph(tab,'Framework preview','Huss Hub '..Version.version..'\nSource-level WindUI fork. Visual direction is awaiting your approval.','DEVELOPMENT')
   tab:Section({Title='Environment'})
-  ui:Card(tab,game:GetService('RunService'):IsStudio() and 'Roblox Studio' or 'Current experience',
+  paragraph(tab,game:GetService('RunService'):IsStudio() and 'Roblox Studio' or 'Current experience',
    'Place '..tostring(game.PlaceId)..'  /  Universe '..tostring(game.GameId)..'\n'..(environment and 'Supported environment' or 'Universal tools available. No game module loaded.'))
   tab:Section({Title='Quick settings'})
-  bindToggle(tab,'Reduced motion','reducedMotion','Keep state changes immediate.')
   bindToggle(tab,'FPS monitor','fps')
   tab:Button({Title='Open component showcase',Icon='layout-grid',Callback=function()
    app:Notify('Component showcase','The standalone component laboratory is included in this development repository.') end})
   tab:Section({Title='Latest changes'})
-  ui:Card(tab,'Foundation update','Local modules, packaged icons, validated profiles and shared motion ownership.\nNo game-specific modules have been added.')
+  paragraph(tab,'Foundation update','Local modules, packaged icons, validated profiles and shared motion ownership.\nNo game-specific modules have been added.')
  end
  builders.Game=function(tab)
   tab:Section({Title='Game utilities',Desc='Only the module for a supported environment initializes.'})
   if not environment then
-   ui:Card(tab,'No module loaded','This environment has no approved module. Universal and interface tools remain available.','UNAVAILABLE')
+   paragraph(tab,'No module loaded','This environment has no approved module. Universal and interface tools remain available.','UNAVAILABLE')
   else
    local ok,module=pcall(environment.create,{scope=scope,notify=function(...) app:Notify(...) end})
    if ok and module then scope:Give(module);module:Mount(tab) else app:Notify('Module failed',tostring(module)) end
@@ -94,20 +91,18 @@ function Hub.Start(options)
   tab:Button({Title='Performance snapshot',Icon='activity',Callback=function()
    local s=perf:Snapshot();app:Notify('Performance snapshot',string.format('%d samples / mean %.2f ms / p95 %.2f ms / Lua heap %.0f KiB',s.frames,s.meanMs,s.p95Ms,s.luaHeapKiB))
   end})
-  local a=tab:Section({Title='Accessibility',Box=true,Opened=true})
-  bindToggle(a,'Reduced motion','reducedMotion');bindToggle(a,'High contrast text','highContrast')
  end
  builders.Settings=function(tab)
   tab:Section({Title='Make it yours',Desc='Appearance and interaction preferences.'})
-  app.Controls.theme=tab:Dropdown({Title='Theme',Values={'Graphite','Midnight'},Value=settings.values.theme,Callback=function(v) settings:Set('theme',v) end})
-  app.Controls.accent=tab:Colorpicker({Title='Accent color',Desc='Provisional. No final brand color has been chosen.',Default=Color3.fromHex(settings.values.accent),Callback=function(v) settings:Set('accent',v:ToHex()) end})
-  bindSlider(tab,'Animation speed','speed',0.5,2,0.05)
-  bindSlider(tab,'Interface scale','scale',0.65,1.35,0.05)
-  bindSlider(tab,'Transparency','transparency',0,0.3,0.01)
+  local themes={};for name in pairs(ui:GetThemes()) do table.insert(themes,name) end;table.sort(themes)
+  local current=ui:GetThemes()[settings.values.theme] and settings.values.theme or 'Dark'
+  app.Controls.theme=tab:Dropdown({Title='Theme',Values=themes,Value=current,Callback=function(v) if v~=current then current=v;settings:Set('theme',v) end end})
   app.Controls.hideKey=tab:Keybind({Title='Visibility key',Value=settings.values.hideKey,OnChanged=function(v) settings:Set('hideKey',v) end})
-  bindToggle(tab,'Compact sidebar','sidebar');bindToggle(tab,'Notifications','notifications')
+  bindToggle(tab,'Notifications','notifications')
+  tab:Toggle({Title='Sidebar banner',Value=true,Callback=function(v) window:SetBanner(v) end})
+  tab:Slider({Title='Banner height',Step=1,Value={Min=24,Max=160,Default=80},Callback=function(v) window:SetBanner({Height=v}) end})
   tab:Section({Title='Configuration'})
-  ui:Card(tab,settings.adapter and 'Persistent storage connected' or 'Session storage',settings.issue or (settings.adapter and 'Preferences save automatically after changes.' or 'Preferences persist for this session. Export JSON to keep them across sessions.'))
+  paragraph(tab,settings.adapter and 'Persistent storage connected' or 'Session storage',settings.issue or (settings.adapter and 'Preferences save automatically after changes.' or 'Preferences persist for this session. Export JSON to keep them across sessions.'))
   local name='Default';local json=''
   tab:Input({Title='Profile name',Value=name,Callback=function(v) name=v end})
   tab:Button({Title='Save new profile',Callback=function() operation(settings:SaveProfile(name,false)) end})
@@ -124,18 +119,19 @@ function Hub.Start(options)
   tab:Button({Title='Unload Huss Hub',Icon='power',Callback=function() app:Confirm('Unload Huss Hub?','Close the interface and release its resources.',function() app:Destroy() end) end})
  end
  builders.About=function(tab)
-  tab:Section({Title='Huss Hub',Desc=Version.version..' / Development channel',TextSize=25})
-  ui:Card(tab,'Built on WindUI','WindUI 1.6.66 by Footagesus. MIT license retained.\nLucide icon data from Footagesus/Icons, with Lucide attribution.\nNo logo or accent has received final approval.')
+  tab:Section({Title='Huss Hub',Desc=Version.version..' / Development channel'})
+  paragraph(tab,'Built on WindUI','WindUI 1.6.66 by Footagesus. MIT license retained.\nLucide icon data from Footagesus/Icons, with Lucide attribution.\nNo logo or accent has received final approval.')
   tab:Section({Title='Changelog'})
-  for _,line in ipairs(Version.changelog) do ui:Card(tab,line,'Framework development') end
+  for _,line in ipairs(Version.changelog) do paragraph(tab,line,'Framework development') end
   tab:Section({Title='Open source'})
-  ui:Card(tab,'MIT License','Copyright (c) 2026 Footages\nPermission is granted to use, copy, modify and distribute the software under the included MIT license. Provided without warranty.\nSee LICENSE and THIRD_PARTY_NOTICES.md for the full text.')
+  paragraph(tab,'MIT License','Copyright (c) 2026 Footages\nPermission is granted to use, copy, modify and distribute the software under the included MIT license. Provided without warranty.\nSee LICENSE and THIRD_PARTY_NOTICES.md for the full text.')
  end
  function app:RefreshControls()
   local changed=settings.changed;settings.changed=nil
   for key,c in pairs(self.Controls) do
    local v=settings.values[key]
-   if key=='accent' then c:Update(Color3.fromHex(v))
+   if key=='theme' then c:Select(ui:GetThemes()[v] and v or 'Dark')
+   elseif key=='accent' then c:Update(Color3.fromHex(v))
    elseif c.Set then c:Set(v)
    elseif c.Select then c:Select(v) end
   end
@@ -143,7 +139,7 @@ function Hub.Start(options)
  end
  function app:Destroy()
   if self.Destroyed then return end
-  self.Destroyed=true;scope:Destroy();ui:Destroy()
+  self.Destroyed=true;scope:Destroy();window:Destroy()
  end
  local pages=app.Showcase and {'Inputs','Selection','Overlays','Layout','Lifecycle'} or {'Home','Game','Universal','Settings','About'}
  local icons=app.Showcase and {'sliders-horizontal','list','bell','layout-grid','activity'} or {'house','gamepad-2','layers','settings-2','info'}

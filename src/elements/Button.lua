@@ -97,7 +97,7 @@ function Element:New(Config)
 
 	Creator.AddSignal(Button.ButtonFrame.UIElements.Main.MouseButton1Click, function()
 		if CanCallback then
-			Creator.Spawn(function()
+			task.spawn(function()
 				Creator.SafeCallback(Button.Callback)
 			end)
 		end

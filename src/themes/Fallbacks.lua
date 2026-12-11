@@ -3,12 +3,6 @@ return function(Creator)
 		-- More soon!
 
 		Primary = "Icon",
-        Secondary = "Primary",
-        BannerBackground = "Background",
-        BannerMuted = "Text",
-        StatusBackground = "ElementBackground",
-        StatusText = "Primary",
-        Divider = "Text",
 
 		White = Color3.new(1, 1, 1),
 		Black = Color3.new(0, 0, 0),
@@ -71,7 +65,6 @@ return function(Creator)
 		DialogIcon = "Icon",
 
 		Toggle = "Button",
-        ToggleOff = "ElementBackground",
 		ToggleBar = "White",
 
 		Checkbox = "Primary",

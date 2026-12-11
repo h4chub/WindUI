@@ -137,17 +137,17 @@ return function(Config)
 		return New("TextLabel", {
 			BackgroundTransparency = 1,
 			Text = Title or "",
-			TextSize = Type == "Desc" and 13 or 14,
+			TextSize = Type == "Desc" and 15 or 17,
 			TextXAlignment = "Left",
 			ThemeTag = {
 				TextColor3 = not Element.Color and ("Element" .. Type) or nil,
 			},
 			TextColor3 = Element.Color and TextColor or nil,
-			TextTransparency = Type == "Desc" and 0.12 or 0,
+			TextTransparency = Type == "Desc" and 0.3 or 0,
 			TextWrapped = true,
 			Size = UDim2.new(Element.Justify == "Between" and 1 or 0, 0, 0, 0),
 			AutomaticSize = Element.Justify == "Between" and "Y" or "XY",
-			FontFace = Font.new(Creator.Font, Type == "Desc" and Enum.FontWeight.Regular or Enum.FontWeight.Medium),
+			FontFace = Font.new(Creator.Font, Type == "Desc" and Enum.FontWeight.Medium or Enum.FontWeight.SemiBold),
 		})
 	end
 
@@ -681,7 +681,7 @@ return function(Config)
 			Offset = Vector2.new(1, 0),
 		}):Play()
 
-		Creator.Spawn(function()
+		task.spawn(function()
 			task.wait(0.75)
 			HighlightOutline.ImageTransparency = 1
 			Highlight.ImageTransparency = 1

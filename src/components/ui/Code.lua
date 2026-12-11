@@ -225,7 +225,7 @@ function Code.New(Code, Window, Parent, Callback, UIScale)
 					CopyButton.Button.ImageLabel.ImageRectOffset = CheckIcon[2].ImageRectPosition
 				end
 
-				Creator.Delay(1, function()
+				task.delay(1, function()
 					local CopyIcon = Creator.Icon("copy")
 					if CopyIcon then
 						CopyButton.Button.ImageLabel.Image = CopyIcon[1]

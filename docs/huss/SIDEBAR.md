@@ -1,32 +1,24 @@
-# Sidebar extensions
+# Optional sidebar banner
 
-The banner is a source-level extension mounted into WindUI's existing sidebar. Search stays at the top; the banner sits immediately above the scrolling tab list. The original component and tab APIs remain available.
+WindUI's original design is locked. The banner is the only visual addition. It is disabled by default, adds no controls or decoration, and does not change the original sidebar width, search, tabs, styling or motion code.
 
 ```lua
 local Window = WindUI:CreateWindow({
     Title = 'Huss Hub',
-    Theme = 'HussGraphite',
-    SideBarWidth = 212,
+    Theme = 'Dark',
     Banner = {
         Enabled = true,
         Title = 'Huss Hub',
-        Subtitle = 'AUTHORIZED UTILITIES',
-        Height = 96,
+        Height = 80,
         Image = '', -- rbxassetid://123456 or a built-in rbxasset:// texture
-        AnimatedAccent = false,
     },
 })
 
 Window:SetBanner({Height = 120, Image = 'rbxassetid://123456'})
 Window:SetBanner(false)
-Window:SetSidebarWidth(240)
-Window:CollapseSidebar(true)
-Window:CollapseSidebar(false)
-Window:SetAccentAnimation(true)
+Window:SetBanner(true)
 ```
 
-Banner height is clamped to 64–200 px. Expanded sidebar width is 168–320 px; the compact width defaults to 72 px. Title and image crop respond to the sidebar width through scale-based sizing. Disabling the banner reclaims its space. Invalid image updates leave the last valid configuration intact. Images must be accessible to the experience; no remote code is fetched.
+Height accepts 24–240 pixels. Image input is validated before applying an update. The banner follows the existing sidebar width through scale-based sizing. Disabling it restores the original scrolling-list and scrollbar-container sizes exactly. Omit Banner, use Banner=false, or set Enabled=false for the unchanged upstream appearance.
 
-The provisional theme uses lime `#84FF4D` and purple `#8B5CF6`. New tokens are `Secondary`, `BannerBackground`, `BannerMuted`, `ToggleOff`, `StatusBackground`, `StatusText` and `Divider`. Existing themes receive fallbacks.
-
-The optional accent pulse uses one owned tween, starts off, pauses while hidden and respects reduced motion. All transitions use the existing shared Creator tween owner. No sidebar frame loop is added.
+No custom theme, accent, status badge, compact sidebar, gradient or animated effect is installed. Banner text uses the original WindUI font and theme. Images must be accessible to the experience.

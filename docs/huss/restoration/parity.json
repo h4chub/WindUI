@@ -1,0 +1,20 @@
+{
+  "upstreamCommit": "d2c9bac5f96f997418d680d19cb759892542e492",
+  "windowLogicalPixels": [
+    720,
+    520
+  ],
+  "theme": "Dark",
+  "originalFont": "rbxassetid://12187365364",
+  "sameTabsAndControls": true,
+  "cropPixels": [
+    1500,
+    1110
+  ],
+  "disabledChangedPixels": 0,
+  "bannerAssertionsPassed": 8,
+  "sourceModulesCompiled": 85,
+  "releasePublished": false,
+  "onlySidebarLayoutDiffers": true,
+  "bannerMatchesOriginalTabWidth": true
+}

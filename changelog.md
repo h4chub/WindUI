@@ -1,5 +1,13 @@
 # Huss WindUI changelog
 
+## 0.2.1-dev (unreleased)
+
+- Restored the original WindUI appearance and interaction code from official upstream 1.6.66.
+- Removed the rejected v0.2.0-dev visual modifications. Its existing tag and history remain intact.
+- Retained only an optional title/image sidebar banner with configurable height. Disabled matches the upstream layout exactly.
+- Added matched Studio screenshots and upstream source-hash validation.
+- Publication held pending user review.
+
 ## 0.2.0-dev
 
 - Added a configurable Huss Hub banner inside the sidebar, immediately above the tabs.

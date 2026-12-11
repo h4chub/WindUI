@@ -8,9 +8,9 @@ function Element:New(Config)
         Size = Config.ParentType ~= "Group" and UDim2.new(1,0,0,1) or UDim2.new(0,1,1,0),
         Position = UDim2.new(0.5,0,0.5,0),
         AnchorPoint = Vector2.new(0.5,0.5),
-        BackgroundTransparency = .35,
+        BackgroundTransparency = .9,
         ThemeTag = {
-            BackgroundColor3 = "Divider"
+            BackgroundColor3 = "Text"
         }
     })
     local MainDivider = New("Frame", {

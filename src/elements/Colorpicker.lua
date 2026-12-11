@@ -82,7 +82,7 @@ function Element:Colorpicker(Config, Window, WindUI, OnApply)
 		}),
 	})
 
-	-- Creator.AddSignal(Colorpicker.UIElements.Title:GetPropertyChangedSignal("TextBounds"), function()
+	-- Colorpicker.UIElements.Title:GetPropertyChangedSignal("TextBounds"):Connect(function()
 	--     Colorpicker.UIElements.Title.Size = UDim2.new(1,0,0,Colorpicker.UIElements.Title.TextBounds.Y)
 	-- end)
 
@@ -164,7 +164,7 @@ function Element:Colorpicker(Config, Window, WindUI, OnApply)
 		}),
 	})
 
-	--	Creator.AddSignal(Colorpicker.UIElements.Inputs.UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
+	--	Colorpicker.UIElements.Inputs.UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
 	--         Colorpicker.UIElements.Inputs.Size = UDim2.new(0,Colorpicker.UIElements.Inputs.UIListLayout.AbsoluteContentSize.X,0,Colorpicker.UIElements.Inputs.UIListLayout.AbsoluteContentSize.Y)
 	--     end)
 
@@ -576,14 +576,11 @@ function Element:Colorpicker(Config, Window, WindUI, OnApply)
 		Creator.AddSignal(HexInput.Frame.Frame.TextBox.FocusLost, function(Enter)
 			if Enter then
 				local hex = HexInput.Frame.Frame.TextBox.Text:gsub("#", "")
-				local Success, Result = false,nil
-                if #hex==6 and hex:match('^%x+$') then Success,Result=pcall(Color3.fromHex,hex) end
+				local Success, Result = pcall(Color3.fromHex, hex)
 				if Success and typeof(Result) == "Color3" then
 					Colorpicker.Hue, Colorpicker.Sat, Colorpicker.Vib = Color3.toHSV(Result)
 					Colorpicker:Update()
 					Colorpicker.Default = Result
-                else
-                 HexInput.Frame.Frame.TextBox.Text="#"..Color3.fromHSV(Colorpicker.Hue,Colorpicker.Sat,Colorpicker.Vib):ToHex()
 				end
 			end
 		end)
@@ -665,7 +662,7 @@ function Element:Colorpicker(Config, Window, WindUI, OnApply)
 
 	table.insert(
 		Connections,
-		Creator.AddSignal(UserInputService.InputChanged, function(input)
+		UserInputService.InputChanged:Connect(function(input)
 			if
 				input.UserInputType ~= Enum.UserInputType.MouseMovement
 				and input.UserInputType ~= Enum.UserInputType.Touch
@@ -685,7 +682,7 @@ function Element:Colorpicker(Config, Window, WindUI, OnApply)
 
 	table.insert(
 		Connections,
-		Creator.AddSignal(Colorpicker.UIElements.SatVibMap.InputBegan, function(input)
+		Colorpicker.UIElements.SatVibMap.InputBegan:Connect(function(input)
 			if
 				input.UserInputType ~= Enum.UserInputType.MouseButton1
 				and input.UserInputType ~= Enum.UserInputType.Touch
@@ -710,7 +707,7 @@ function Element:Colorpicker(Config, Window, WindUI, OnApply)
 
 	table.insert(
 		Connections,
-		Creator.AddSignal(HueSlider.InputBegan, function(input)
+		HueSlider.InputBegan:Connect(function(input)
 			if
 				input.UserInputType ~= Enum.UserInputType.MouseButton1
 				and input.UserInputType ~= Enum.UserInputType.Touch
@@ -736,7 +733,7 @@ function Element:Colorpicker(Config, Window, WindUI, OnApply)
 	if TransparencySlider then
 		table.insert(
 			Connections,
-			Creator.AddSignal(TransparencySlider.InputBegan, function(input)
+			TransparencySlider.InputBegan:Connect(function(input)
 				if
 					input.UserInputType ~= Enum.UserInputType.MouseButton1
 					and input.UserInputType ~= Enum.UserInputType.Touch
@@ -762,7 +759,7 @@ function Element:Colorpicker(Config, Window, WindUI, OnApply)
 
 	table.insert(
 		Connections,
-		Creator.AddSignal(UserInputService.InputEnded, function(input)
+		UserInputService.InputEnded:Connect(function(input)
 			ActiveSlider = nil
 
 			if WindUI.CurrentInput and WindUI.CurrentInput ~= CurInput then

@@ -3,6 +3,7 @@ local cloneref = (cloneref or clonereference or function(instance)
 end)
 
 local UserInputService = cloneref(game:GetService("UserInputService"))
+local RunService = cloneref(game:GetService("RunService"))
 
 local Creator = require("../modules/Creator")
 local New = Creator.New
@@ -28,14 +29,11 @@ function Element:New(Config)
 		UIElements = {},
 		IsFocusing = false,
 
-		Width = Config.Width or 170,
+		Width = Config.Width or 130,
 		TextBoxWidth = Config.Window.NewElements and 40 or 30,
-		ThumbSize = 11,
+		ThumbSize = 13,
 		IconSize = 26,
 	}
-    Slider.Value.Min=Slider.Value.Min or 0
-    Slider.Value.Max=Slider.Value.Max or 100
-    assert(Slider.Value.Max>Slider.Value.Min and Slider.Step>0,'Slider requires Max > Min and Step > 0')
 	if Slider.Icons == {} then
 		Slider.Icons = {
 			From = "sfsymbols:sunMinFill",
@@ -68,9 +66,9 @@ function Element:New(Config)
 
 	local function CalculateValue(rawValue)
 		if IsFloat then
-			return math.clamp(Slider.Value.Min + math.floor((rawValue-Slider.Value.Min) / Slider.Step + 0.5) * Slider.Step,Slider.Value.Min,Slider.Value.Max)
+			return math.floor(rawValue / Slider.Step + 0.5) * Slider.Step
 		else
-			return math.clamp(Slider.Value.Min + math.floor((rawValue-Slider.Value.Min) / Slider.Step + 0.5) * Slider.Step,Slider.Value.Min,Slider.Value.Max)
+			return math.floor(rawValue / Slider.Step + 0.5) * Slider.Step
 		end
 	end
 
@@ -121,8 +119,8 @@ function Element:New(Config)
 	})
 
 	Slider.UIElements.SliderIcon = Creator.NewRoundFrame(99, "Squircle", {
-		ImageTransparency = 0.82,
-		Size = UDim2.new(1, not Slider.IsTextbox and -TotalSliderWidth or (-Slider.TextBoxWidth - 8), 0, 5),
+		ImageTransparency = 0.95,
+		Size = UDim2.new(1, not Slider.IsTextbox and -TotalSliderWidth or (-Slider.TextBoxWidth - 8), 0, 4),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0.5, 0),
 		Name = "Frame",
@@ -132,7 +130,7 @@ function Element:New(Config)
 	}, {
 		Creator.NewRoundFrame(99, "Squircle", {
 			Name = "Frame",
-			Size = UDim2.new((Value-Slider.Value.Min)/(Slider.Value.Max-Slider.Value.Min), 0, 1, 0),
+			Size = UDim2.new(delta, 0, 1, 0),
 			ImageTransparency = 0.1,
 			ThemeTag = {
 				ImageColor3 = "Slider",
@@ -259,7 +257,7 @@ function Element:New(Config)
 					Value = math.clamp(Value, Slider.Value.Min or 0, Slider.Value.Max or 100)
 
 					if Value ~= LastValue then
-						Tween(Slider.UIElements.SliderIcon.Frame, 0.05, { Size = UDim2.new((Value-Slider.Value.Min)/(Slider.Value.Max-Slider.Value.Min), 0, 1, 0) }):Play()
+						Tween(Slider.UIElements.SliderIcon.Frame, 0.05, { Size = UDim2.new(delta, 0, 1, 0) }):Play()
 						Slider.UIElements.SliderContainer.TextBox.Text = FormatValue(Value)
 						if Tooltip then
 							Tooltip.TitleFrame.Text = FormatValue(Value)
@@ -269,8 +267,7 @@ function Element:New(Config)
 						Creator.SafeCallback(Slider.Callback, FormatValue(Value))
 					end
 
-					moveconnection = Creator.AddSignal(UserInputService.InputChanged, function(changedInput)
-                        if changedInput.UserInputType~=Enum.UserInputType.MouseMovement and changedInput~=input then return end
+					moveconnection = RunService.RenderStepped:Connect(function()
 						local inputPosition = isTouch and input.Position.X or UserInputService:GetMouseLocation().X
 						local delta = math.clamp(
 							(inputPosition - Slider.UIElements.SliderIcon.AbsolutePosition.X)
@@ -281,7 +278,7 @@ function Element:New(Config)
 						Value = CalculateValue(Slider.Value.Min + delta * (Slider.Value.Max - Slider.Value.Min))
 
 						if Value ~= LastValue then
-							Tween(Slider.UIElements.SliderIcon.Frame, 0.05, { Size = UDim2.new((Value-Slider.Value.Min)/(Slider.Value.Max-Slider.Value.Min), 0, 1, 0) }):Play()
+							Tween(Slider.UIElements.SliderIcon.Frame, 0.05, { Size = UDim2.new(delta, 0, 1, 0) }):Play()
 							Slider.UIElements.SliderContainer.TextBox.Text = FormatValue(Value)
 							if Tooltip then
 								Tooltip.TitleFrame.Text = FormatValue(Value)
@@ -293,15 +290,15 @@ function Element:New(Config)
 					end)
 
 					-- release slider
-					releaseconnection = Creator.AddSignal(UserInputService.InputEnded, function(endInput)
+					releaseconnection = UserInputService.InputEnded:Connect(function(endInput)
 						if
 							(
 								endInput.UserInputType == Enum.UserInputType.MouseButton1
 								or endInput.UserInputType == Enum.UserInputType.Touch
 							) and input == endInput
 						then
-							Creator.ReleaseSignal(moveconnection)
-							Creator.ReleaseSignal(releaseconnection)
+							moveconnection:Disconnect()
+							releaseconnection:Disconnect()
 							IsSliderHolding = false
 							ScrollingFrameParent.ScrollingEnabled = true
 
@@ -334,7 +331,7 @@ function Element:New(Config)
 					Value = CalculateValue(Slider.Value.Min + delta * (Slider.Value.Max - Slider.Value.Min))
 
 					if Value ~= LastValue then
-						Tween(Slider.UIElements.SliderIcon.Frame, 0.05, { Size = UDim2.new((Value-Slider.Value.Min)/(Slider.Value.Max-Slider.Value.Min), 0, 1, 0) }):Play()
+						Tween(Slider.UIElements.SliderIcon.Frame, 0.05, { Size = UDim2.new(delta, 0, 1, 0) }):Play()
 						Slider.UIElements.SliderContainer.TextBox.Text = FormatValue(Value)
 						if Tooltip then
 							Tooltip.TitleFrame.Text = FormatValue(Value)

@@ -22,7 +22,7 @@ local WindUI
 
 local Creator
 Creator = {
-	Font = "rbxasset://fonts/families/BuilderSans.json",
+	Font = "rbxassetid://12187365364",
 	Localization = nil,
 	CanDraggable = true,
 	Theme = nil,
@@ -34,7 +34,7 @@ Creator = {
 	UIScale = 1,
 	FontObjects = {},
 	Language = string.match(LocalizationService.SystemLocaleId, "^[a-z]+"),
-	Request = nil,
+	Request = http_request or (syn and syn.request) or request,
 	DefaultProperties = {
 		ScreenGui = {
 			ResetOnSpawn = false,
@@ -128,7 +128,6 @@ Creator = {
 
 function Creator.Init(WindUITable)
 	WindUI = WindUITable
- Creator.Destroyed = false
 
 	Creator.ThemeFallbacks = require("../themes/Fallbacks")(Creator)
 
@@ -143,56 +142,11 @@ function Creator.AddSignal(Signal, Function)
 	return conn
 end
 
-function Creator.ReleaseSignal(connection)
- if not connection then return end
- connection:Disconnect()
- local index=table.find(Creator.Signals,connection)
- if index then table.remove(Creator.Signals,index) end
-end
-
--- Huss: deterministic reverse cleanup; cancel every owned tween and delayed job.
-Creator.Tasks = {}
-Creator.ActiveTweens = setmetatable({}, {__mode = "k"})
-Creator.AnimationSpeed = 1
-Creator.ReducedMotion = false
-Creator.Destroyed = false
-function Creator.Spawn(callback,...)
- local args=table.pack(...)
- local thread
- thread=task.defer(function()
-  if not Creator.Destroyed then
-   local ok,err=pcall(callback,table.unpack(args,1,args.n))
-   Creator.Tasks[thread]=nil
-   if not ok then warn('[Huss Hub task] '..tostring(err)) end
-  end
- end)
- Creator.Tasks[thread]=true
- return thread
-end
-function Creator.Delay(seconds, callback)
- local thread
- thread = task.delay(seconds, function()
-  Creator.Tasks[thread] = nil
-  if not Creator.Destroyed then callback() end
- end)
- Creator.Tasks[thread] = true
- return thread
-end
 function Creator.DisconnectAll()
- Creator.Destroyed = true
- for i = #Creator.Signals, 1, -1 do
-  Creator.Signals[i]:Disconnect(); Creator.Signals[i] = nil
+ for index=#Creator.Signals,1,-1 do
+  Creator.Signals[index]:Disconnect()
+  Creator.Signals[index]=nil
  end
- for thread in pairs(Creator.Tasks) do pcall(task.cancel,thread) end
- table.clear(Creator.Tasks)
- for _, properties in pairs(Creator.ActiveTweens) do
-  for _, tween in pairs(properties) do tween:Cancel() end
- end
- table.clear(Creator.ActiveTweens)
- table.clear(Creator.Objects)
- table.clear(Creator.FontObjects)
- table.clear(Creator.LocalizationObjects)
- table.clear(Creator.ThemeChangeCallbacks)
 end
 
 function Creator.SafeCallback(Function, ...)
@@ -270,7 +224,7 @@ end
 
 function Creator.AddFontObject(Object)
 	table.insert(Creator.FontObjects, Object)
-	Object.FontFace = Font.new(Creator.Font,Object.FontFace.Weight,Object.FontFace.Style)
+	Creator.UpdateFont(Creator.Font)
 end
 
 function Creator.UpdateFont(FontId)
@@ -584,33 +538,11 @@ function Creator.New(Name, Properties, Children)
 	if Properties and Properties.FontFace then
 		Creator.AddFontObject(Object)
 	end
-
- if Properties and (Properties.ThemeTag or Properties.FontFace) then
- Creator.AddSignal(Object.Destroying, function()
-  Creator.Objects[Object] = nil
-  for i = #Creator.FontObjects, 1, -1 do if Creator.FontObjects[i] == Object then table.remove(Creator.FontObjects,i) end end
- end)
- end
- return Object
+	return Object
 end
 
--- Huss: replace conflicting property animations from their current values.
-function Creator.Tween(Object, Time, Properties, style, direction, repeats, reverses, delayTime)
- local active = Creator.ActiveTweens[Object] or {}
- Creator.ActiveTweens[Object] = active
- for property in pairs(Properties) do
-  if active[property] then active[property]:Cancel() end
- end
- local duration = Creator.ReducedMotion and 0 or Time / math.clamp(Creator.AnimationSpeed,0.5,2)
- local tween = TweenService:Create(Object, TweenInfo.new(duration, style or Enum.EasingStyle.Quart,
-  direction or Enum.EasingDirection.Out, repeats or 0, reverses or false, delayTime or 0), Properties)
- for property in pairs(Properties) do active[property] = tween end
- local completed
- completed = tween.Completed:Connect(function()
-  completed:Disconnect()
-  for property in pairs(Properties) do if active[property] == tween then active[property] = nil end end
- end)
- return tween
+function Creator.Tween(Object, Time, Properties, ...)
+	return TweenService:Create(Object, TweenInfo.new(Time, ...), Properties)
 end
 
 --[[function Creator.NewRoundFrame(Radius, Type, Properties, Children, isButton, ReturnTable)
@@ -728,7 +660,7 @@ function Creator.Drag(mainFrame, dragFrames, ondrag)
 	end
 
 	for _, dragFrame in pairs(dragFrames) do
-		Creator.AddSignal(dragFrame.InputBegan, function(input)
+		dragFrame.InputBegan:Connect(function(input)
 			if not DragModule.CanDraggable or dragging then
 				return
 			end
@@ -756,7 +688,7 @@ function Creator.Drag(mainFrame, dragFrames, ondrag)
 		end)
 	end
 
-	Creator.AddSignal(UserInputService.InputChanged, function(input)
+	UserInputService.InputChanged:Connect(function(input)
 		if not dragging then
 			return
 		end
@@ -775,7 +707,7 @@ function Creator.Drag(mainFrame, dragFrames, ondrag)
 		end
 	end)
 
-	Creator.AddSignal(UserInputService.InputEnded, function(input)
+	UserInputService.InputEnded:Connect(function(input)
 		if not dragging or WindUI.CurrentInput ~= CurInput then
 			return
 		end
@@ -854,8 +786,47 @@ function Creator.Image(Img, Name, Corner, Folder, Type, IsThemeTag, Themed, Them
 			},
 		}).IconFrame
 		IconLabel.Parent = ImageFrame
-	elseif string.find(Img, "http") then
-		error("Huss Hub accepts local Roblox asset identifiers only")
+	elseif string.find(Img, "http") and not string.find(Img, "roblox.com") then
+		local FileName = "WindUI/" .. Folder .. "/assets/." .. Type .. "-" .. Name .. ".png"
+		local success, response = pcall(function()
+			task.spawn(function()
+				local response = Creator.Request
+						and Creator.Request({
+							Url = Img,
+							Method = "GET",
+						}).Body
+					or {}
+
+				if not RunService:IsStudio() and writefile then
+					writefile(FileName, response)
+				end
+				--ImageFrame.ImageLabel.Image = getcustomasset(FileName)
+
+				local assetSuccess, asset = pcall(getcustomasset, FileName)
+				if assetSuccess then
+					ImageFrame.ImageLabel.Image = asset
+				else
+					warn(
+						string.format(
+							"[ WindUI.Creator ] Failed to load custom asset '%s': %s",
+							FileName,
+							tostring(asset)
+						)
+					)
+					ImageFrame:Destroy()
+
+					return
+				end
+			end)
+		end)
+		if not success then
+			warn(
+				"[ WindUI.Creator ]  '" .. identifyexecutor()
+					or "Studio" .. "' doesnt support the URL Images. Error: " .. response
+			)
+
+			ImageFrame:Destroy()
+		end
 	elseif Img == "" then
 		ImageFrame.Visible = false
 	else
