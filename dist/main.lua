@@ -36203,10 +36203,14 @@ if r.TopMatch then s.Select(r.TopMatch)end
 task.defer(function()if not r.Closing and g.Parent then g:CaptureFocus()end end)
 end
 end)
+function r.CancelKeyboard(u)
+if u.Closing then return end
+u:Close(true)
+s.Cancel()
+end
 game:GetService'ContextActionService':BindActionAtPriority(t,function(u,v)
 if v==Enum.UserInputState.Begin then
-r:Close(true)
-s.Cancel()
+r:CancelKeyboard()
 end
 return Enum.ContextActionResult.Sink
 end,false,3000,Enum.KeyCode.Escape)
