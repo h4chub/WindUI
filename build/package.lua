@@ -1,5 +1,6 @@
 -- Generated from package.json | build/build.sh
-return [=[
+
+return [[
 {
   "name": "huss-windui",
   "version": "0.1.0-dev",
@@ -31,4 +32,4 @@ return [=[
     "concurrently": "^9.2.0"
   }
 }
-]=]
+]]
