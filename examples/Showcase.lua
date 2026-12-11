@@ -13,7 +13,7 @@ WindUI:Card(Overview,'WindUI, refined.','The original components, with a compact
 Overview:Section({Title='This development build'})
 WindUI:Card(Overview,'A place for your tools','Lime selection rails and purple details bring our Discord identity into the interface.')
 Overview:Divider()
-Overview:Toggle({Title='Reduced motion',Desc='Keep state changes immediate.',Value=false,Callback=function(v) WindUI.Creator.ReducedMotion=v end})
+Overview:Toggle({Title='Reduced motion',Desc='Keep state changes immediate.',Value=false,Callback=function(v) WindUI.Creator.ReducedMotion=v;Window:SetAccentAnimation(Window.BannerConfig.AnimatedAccent) end})
 Overview:Button({Title='Explore the components',Icon='arrow-right',Callback=function() Window:SelectTab(2) end})
 local Inputs=Window:Tab({Title='Controls',Icon='sliders-horizontal'})
 Inputs:Section({Title='Small details. Better feel.',Desc='Toggles, sliders and inputs share the same visual rhythm.',TextSize=22})

@@ -74,7 +74,7 @@ function Hub.Start(options)
   bindToggle(tab,'Reduced motion','reducedMotion','Keep state changes immediate.')
   bindToggle(tab,'FPS monitor','fps')
   tab:Button({Title='Open component showcase',Icon='layout-grid',Callback=function()
-   app:Notify('Component showcase','Open HussHub-Showcase.rbxlx for the complete standalone laboratory.') end})
+   app:Notify('Component showcase','The standalone component laboratory is included in this development repository.') end})
   tab:Section({Title='Latest changes'})
   ui:Card(tab,'Foundation update','Local modules, packaged icons, validated profiles and shared motion ownership.\nNo game-specific modules have been added.')
  end

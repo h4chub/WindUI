@@ -9,6 +9,7 @@ function Theme.Apply(ui,s,key)
  end
  ui.Creator.AnimationSpeed=s.speed;ui.Creator.ReducedMotion=s.reducedMotion;ui.TransparencyValue=s.transparency
  if ui.Window then
+  if ui.Window.Sidebar and (key==nil or key=="reducedMotion" or key=="speed") then ui.Window.Sidebar.Resume() end
   if key==nil or key=='scale' then ui.Window:SetUIScale(s.scale) end
   if key==nil or key=='transparency' then ui.Window:ToggleTransparency(s.transparency>0) end
   ui.Window:SetToggleKey(Enum.KeyCode[s.hideKey])
