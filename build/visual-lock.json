@@ -77,7 +77,7 @@
     },
     "src/components/search/Init.lua": {
       "upstream": "82931dff894172e92d1edb99aca40af185e5459f",
-      "current": "f6696ea079e547982a910afa8c6a1e15c3a0eade"
+      "current": "38d085cc9ab3bc5776fc46640aac87daa9783144"
     },
     "src/components/window/Tab.lua": {
       "upstream": "475930091b1155ba57ffd09816f27d8e1c647101",

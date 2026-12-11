@@ -563,10 +563,14 @@ function SearchBar.new(TabModule, Parent, OnClose)
 				task.defer(function() if not self.Closing and TextBox.Parent then TextBox:CaptureFocus() end end)
 			end
 		end)
+		function self:CancelKeyboard()
+			if self.Closing then return end
+			self:Close(true)
+			options.Cancel()
+		end
 		game:GetService('ContextActionService'):BindActionAtPriority(action, function(_, state)
 			if state == Enum.UserInputState.Begin then
-				self:Close(true)
-				options.Cancel()
+				self:CancelKeyboard()
 			end
 			return Enum.ContextActionResult.Sink
 		end, false, 3000, Enum.KeyCode.Escape)
