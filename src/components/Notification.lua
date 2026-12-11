@@ -5,7 +5,7 @@ local Tween = Creator.Tween
 local NotificationModule = {
 	Size = UDim2.new(0, 300, 1, -100 - 56),
 	SizeLower = UDim2.new(0, 300, 1, -56),
-	UICorner = 18,
+	UICorner = 10,
 	UIPadding = 14,
 	--ButtonPadding = 9,
 	Holder = nil,
@@ -14,6 +14,7 @@ local NotificationModule = {
 }
 
 function NotificationModule.Init(Parent)
+ table.clear(NotificationModule.Notifications);NotificationModule.NotificationIndex=0
 	local NotModule = {
 		Lower = false,
 	}
@@ -284,7 +285,7 @@ function NotificationModule.New(Config)
 		end
 	end
 
-	task.spawn(function()
+	Creator.Spawn(function()
 		task.wait()
 		Tween(
 			MainContainer,

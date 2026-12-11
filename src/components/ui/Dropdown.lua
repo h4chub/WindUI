@@ -180,14 +180,14 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 		end
 
 		if Dropdown.Callback then
-			task.spawn(function()
+			Creator.Spawn(function()
 				if Dropdown.Locked then
 					return
 				end
 				Creator.SafeCallback(Dropdown.Callback, Dropdown.Value)
 			end)
 		else
-			task.spawn(function()
+			Creator.Spawn(function()
 				if Dropdown.Locked then
 					return
 				end
@@ -600,7 +600,7 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 				ImageTransparency = 0,
 			}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out):Play()
 
-			task.spawn(function()
+			Creator.Spawn(function()
 				task.wait(0.1)
 				if Dropdown.Locked then
 					return
@@ -620,12 +620,12 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 			ImageTransparency = 1,
 		}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out):Play()
 
-		task.spawn(function()
+		Creator.Spawn(function()
 			task.wait(0.1)
 			Dropdown.UIElements.Menu.Visible = false
 		end)
 
-		task.spawn(function()
+		Creator.Spawn(function()
 			task.wait(0.25)
 			Dropdown.UIElements.MenuCanvas.Visible = false
 			Dropdown.UIElements.MenuCanvas.Active = false

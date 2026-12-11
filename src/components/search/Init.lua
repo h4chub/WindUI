@@ -441,7 +441,7 @@ function SearchBar.new(TabModule, Parent, OnClose)
 	end)
 
 	function SearchBarModule:Open()
-		task.spawn(function()
+		Creator.Spawn(function()
 			SearchFrame.Frame.Visible = true
 			SearchFrameContainer.Visible = true
 			Tween(SearchFrameContainer.UIScale, 0.12, { Scale = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
@@ -449,7 +449,7 @@ function SearchBar.new(TabModule, Parent, OnClose)
 	end
 
 	function SearchBarModule:Close(IsDestroy)
-		task.spawn(function()
+		Creator.Spawn(function()
 			OnClose()
 			SearchFrame.Frame.Visible = false
 			Tween(SearchFrameContainer.UIScale, 0.12, { Scale = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()

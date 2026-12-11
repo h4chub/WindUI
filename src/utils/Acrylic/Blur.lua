@@ -84,7 +84,7 @@ local function createAcrylicBlur(distance)
 		local position = rbx.AbsolutePosition + Vector2.new(offset / 2, offset / 2)
 
 		updatePositions(size, position)
-		task.spawn(render)
+		Creator.Spawn(render)
 	end
 
 	local function renderOnChange()
@@ -96,10 +96,10 @@ local function createAcrylicBlur(distance)
 		table.insert(cleanups, camera:GetPropertyChangedSignal("CFrame"):Connect(render))
 		table.insert(cleanups, camera:GetPropertyChangedSignal("ViewportSize"):Connect(render))
 		table.insert(cleanups, camera:GetPropertyChangedSignal("FieldOfView"):Connect(render))
-		task.spawn(render)
+		Creator.Spawn(render)
 	end
 
-	model.Destroying:Connect(function()
+	Creator.AddSignal(model.Destroying, function()
 		for _, item in cleanups do
 			pcall(function()
 				item:Disconnect()

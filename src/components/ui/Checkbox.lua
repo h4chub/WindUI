@@ -86,7 +86,7 @@ function Checkbox.New(Value, Icon, IconSize, Parent, Callback, Config)
             }):Play()
         end
 
-        task.spawn(function()
+        Creator.Spawn(function()
             if Callback then
                 Creator.SafeCallback(Callback, Toggled)
             end

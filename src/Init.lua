@@ -14,7 +14,7 @@ local WindUI = {
 	ConfigManager = nil,
 	Version = "0.0.0",
 
-	Services = require("./utils/services/Init"),
+	Services = {},
 
 	OnThemeChangeFunction = nil,
 
@@ -44,12 +44,12 @@ end
 
 local CurInput = WindUI.GenerateGUID()
 
-UserInputService.InputBegan:Connect(function(Input, GameProcessed)
+WindUI.Creator.AddSignal(UserInputService.InputBegan, function(Input, GameProcessed)
 	--[[if GameProcessed then
 		return
 	end]]
 
-	task.defer(function()
+	WindUI.Creator.Spawn(function()
 		if
 			Input.UserInputType == Enum.UserInputType.MouseButton1
 			or Input.UserInputType == Enum.UserInputType.Touch
@@ -64,7 +64,7 @@ UserInputService.InputBegan:Connect(function(Input, GameProcessed)
 		end
 	end)
 end)
-UserInputService.InputEnded:Connect(function(Input, GameProcessed)
+WindUI.Creator.AddSignal(UserInputService.InputEnded, function(Input, GameProcessed)
 	if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
 		if WindUI.CurrentInput and WindUI.CurrentInput ~= CurInput then
 			return
@@ -77,11 +77,8 @@ end)
 local LocalPlayer = Players.LocalPlayer or nil
 
 local Package = HttpService:JSONDecode(require("../build/package"))
-if Package then
-	WindUI.Version = Package.version
-end
-
-local KeySystem = require("./components/KeySystem")
+WindUI.Version = Package.version
+WindUI.UpstreamVersion = "1.6.66"
 
 local Creator = WindUI.Creator
 
@@ -94,7 +91,7 @@ local Acrylic = require("./utils/Acrylic/Init")
 
 local ProtectGui = protectgui or (syn and syn.protect_gui) or function() end
 
-local GUIParent = gethui and gethui() or (CoreGui or LocalPlayer:WaitForChild("PlayerGui"))
+local GUIParent = assert(LocalPlayer, "Huss Hub must initialize on the client"):WaitForChild("PlayerGui")
 
 local UIScaleObj = New("UIScale", {
 	Scale = WindUI.UIScale,
@@ -103,11 +100,11 @@ local UIScaleObj = New("UIScale", {
 WindUI.UIScaleObj = UIScaleObj
 
 WindUI.ScreenGui = New("ScreenGui", {
-	Name = "WindUI",
+	Name = "HussHub",
 	Parent = GUIParent,
 	IgnoreGuiInset = true,
 	ScreenInsets = "None",
-	DisplayOrder = -99999,
+	DisplayOrder = 50,
 }, {
 
 	New("Folder", {
@@ -131,17 +128,17 @@ WindUI.ScreenGui = New("ScreenGui", {
 })
 
 WindUI.NotificationGui = New("ScreenGui", {
-	Name = "WindUI/Notifications",
+	Name = "HussHub/Notifications",
 	Parent = GUIParent,
 	IgnoreGuiInset = true,
 })
 WindUI.DropdownGui = New("ScreenGui", {
-	Name = "WindUI/Dropdowns",
+	Name = "HussHub/Dropdowns",
 	Parent = GUIParent,
 	IgnoreGuiInset = true,
 })
 WindUI.TooltipGui = New("ScreenGui", {
-	Name = "WindUI/Tooltips",
+	Name = "HussHub/Tooltips",
 	Parent = GUIParent,
 	IgnoreGuiInset = true,
 })
@@ -297,24 +294,15 @@ end
 
 WindUI.Themes = require("./themes/Init")(WindUI, Creator)
 
+for name,theme in pairs(require('./themes/Huss')()) do WindUI.Themes[name]=theme end
 Creator.Themes = WindUI.Themes
 
-WindUI:SetTheme("Dark")
+WindUI:SetTheme("HussGraphite")
 WindUI:SetLanguage(Creator.Language)
 
 function WindUI:CreateWindow(Config)
 	local CreateWindow = require("./components/window/Init")
 
-	if not RunService:IsStudio() and writefile then
-		if not isfolder("WindUI") then
-			makefolder("WindUI")
-		end
-		if Config.Folder then
-			makefolder(Config.Folder)
-		else
-			makefolder(Config.Title)
-		end
-	end
 
 	Config.WindUI = WindUI
 	Config.Window = WindUI.Window
@@ -327,90 +315,12 @@ function WindUI:CreateWindow(Config)
 
 	local CanLoadWindow = true
 
-	local Theme = WindUI.Themes[Config.Theme or "Dark"]
+	local Theme = WindUI.Themes[Config.Theme or "HussGraphite"]
 
 	--WindUI.Theme = Theme
 	Creator.SetTheme(Theme)
 
-	local hwid = gethwid or function()
-		return Players.LocalPlayer.UserId
-	end
-
-	local Filename = hwid()
-
-	if Config.KeySystem then
-		CanLoadWindow = false
-
-		local function loadKeysystem()
-			KeySystem.new(Config, Filename, function(c)
-				CanLoadWindow = c
-			end)
-		end
-
-		local keyPath = (Config.Folder or "Temp") .. "/" .. Filename .. ".key"
-
-		if Config.KeySystem.KeyValidator then
-			if Config.KeySystem.SaveKey and isfile(keyPath) then
-				local savedKey = readfile(keyPath)
-				local isValid = Config.KeySystem.KeyValidator(savedKey)
-
-				if isValid then
-					CanLoadWindow = true
-				else
-					loadKeysystem()
-				end
-			else
-				loadKeysystem()
-			end
-		elseif not Config.KeySystem.API then
-			if Config.KeySystem.SaveKey and isfile(keyPath) then
-				local savedKey = readfile(keyPath)
-				local isKey = (type(Config.KeySystem.Key) == "table") and table.find(Config.KeySystem.Key, savedKey)
-					or tostring(Config.KeySystem.Key) == tostring(savedKey)
-
-				if isKey then
-					CanLoadWindow = true
-				else
-					loadKeysystem()
-				end
-			else
-				loadKeysystem()
-			end
-		else
-			if isfile(keyPath) then
-				local fileKey = readfile(keyPath)
-				local isSuccess = false
-
-				for _, i in next, Config.KeySystem.API do
-					local serviceData = WindUI.Services[i.Type]
-					if serviceData then
-						local args = {}
-						for _, argName in next, serviceData.Args do
-							table.insert(args, i[argName])
-						end
-
-						local service = serviceData.New(table.unpack(args))
-						local success = service.Verify(fileKey)
-						if success then
-							isSuccess = true
-							break
-						end
-					end
-				end
-
-				CanLoadWindow = isSuccess
-				if not isSuccess then
-					loadKeysystem()
-				end
-			else
-				loadKeysystem()
-			end
-		end
-
-		repeat
-			task.wait()
-		until CanLoadWindow
-	end
+	assert(not Config.KeySystem, "Huss Hub is keyless")
 
 	local Window = CreateWindow(Config)
 
@@ -436,4 +346,21 @@ function WindUI:CreateWindow(Config)
 	return Window
 end
 
+function WindUI:Card(tab,title,body,status)
+ return require('./components/huss/Extras').Card(self,tab,title,body,status)
+end
+function WindUI:ComponentSearch(tab)
+ return require('./components/huss/Extras').Search(self,tab)
+end
+function WindUI:Tooltip(target,text)
+ return require('./components/huss/Extras').Tooltip(self,target,text)
+end
+function WindUI:Destroy()
+ if self.Destroyed then return end
+ self.Destroyed = true
+ if self.Window then self.Window.Destroyed = true end
+ self.Creator.DisconnectAll()
+ for _, gui in ipairs({self.ScreenGui,self.NotificationGui,self.DropdownGui,self.TooltipGui}) do gui:Destroy() end
+ self.Window = nil
+end
 return WindUI

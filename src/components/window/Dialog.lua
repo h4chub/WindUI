@@ -131,7 +131,7 @@ function DialogModule.Create(Key, Type, Window, WindUI, Parent)
 			Dialog.UIElements.FullScreen.Active = true
 		end
 
-		task.spawn(function()
+		Creator.Spawn(function()
 			Dialog.UIElements.MainContainer.Visible = true
 
 			if not Key then
@@ -140,7 +140,7 @@ function DialogModule.Create(Key, Type, Window, WindUI, Parent)
 			Tween(Dialog.UIElements.MainContainer, 0.1, { ImageTransparency = 0 }):Play()
 			--Tween(Dialog.UIElements.MainContainer.UIScale, 0.1, {Scale = 1}):Play()
 			--Tween(Dialog.UIElements.MainContainer.UIStroke, 0.1, {Transparency = 1}):Play()
-			task.spawn(function()
+			Creator.Spawn(function()
 				task.wait(0.05)
 				Dialog.UIElements.Main.Visible = true
 			end)
@@ -150,7 +150,7 @@ function DialogModule.Create(Key, Type, Window, WindUI, Parent)
 		if not Key then
 			Tween(Dialog.UIElements.FullScreen, 0.1, { BackgroundTransparency = 1 }):Play()
 			Dialog.UIElements.FullScreen.Active = false
-			task.spawn(function()
+			Creator.Spawn(function()
 				task.wait(0.1)
 				Dialog.UIElements.FullScreen.Visible = false
 			end)
@@ -161,7 +161,7 @@ function DialogModule.Create(Key, Type, Window, WindUI, Parent)
 		--Tween(Dialog.UIElements.MainContainer.UIScale, 0.1, {Scale = .9}):Play()
 		--Tween(Dialog.UIElements.MainContainer.UIStroke, 0.1, {Transparency = 1}):Play()
 
-		task.spawn(function()
+		Creator.Spawn(function()
 			task.wait(0.1)
 			if not Key then
 				Dialog.UIElements.FullScreen:Destroy()

@@ -114,19 +114,25 @@ function Element:New(Config)
 	local EndedEvent
 
 	Creator.AddSignal(Keybind.KeybindFrame.UIElements.Main.MouseButton1Click, function()
-		if CanCallback then
+		if CanCallback and not Keybind.Picking then
 			if Keybind.CanChange then
 				Keybind.Picking = true
+            Config.WindUI.CapturingKey = true
 				Keybind.UIElements.Keybind.Frame.Frame.TextLabel.Text = "..."
 
 				--task.wait(0.2)
 
 				local Event
-				Event = UserInputService.InputBegan:Connect(function(Input)
+				Event = Creator.AddSignal(UserInputService.InputBegan, function(Input)
 					local Key
 
 					if Input.UserInputType == Enum.UserInputType.Keyboard then
-						if table.find(FilteredBlacklist, Input.KeyCode) then
+						if Input.KeyCode == Enum.KeyCode.Escape then
+                            Keybind.Picking = false; Config.WindUI.CapturingKey = false
+                            Keybind.UIElements.Keybind.Frame.Frame.TextLabel.Text = Keybind.Value
+                            Event:Disconnect(); return
+                        end
+                        if table.find(FilteredBlacklist, Input.KeyCode) then
 							Key = nil
 							return
 						else
@@ -148,7 +154,7 @@ function Element:New(Config)
 						EndedEvent:Disconnect()
 					end
 
-					EndedEvent = UserInputService.InputEnded:Connect(function(Input)
+					EndedEvent = Creator.AddSignal(UserInputService.InputEnded, function(Input)
 						if
 							Key
 							and (
@@ -158,9 +164,11 @@ function Element:New(Config)
 							)
 						then
 							Keybind.Picking = false
+                            Config.WindUI.CapturingKey = false
 
 							Keybind.UIElements.Keybind.Frame.Frame.TextLabel.Text = Key
 							Keybind.Value = Key
+                            if Config.OnChanged then Creator.SafeCallback(Config.OnChanged,Key) end
 
 							Event:Disconnect()
 							EndedEvent:Disconnect()

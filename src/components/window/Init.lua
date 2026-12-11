@@ -27,6 +27,7 @@ local ConfigManager = require("../../config/Init")
 local Notified = false
 
 return function(Config)
+ assert(not Config.Background, "Background media is disabled in Phase 1")
 	local Window = {
 		Title = Config.Title or "UI Library",
 		Author = Config.Author,
@@ -52,7 +53,7 @@ return function(Config)
 
 		ToggleKey = Config.ToggleKey,
 		ElementsRadius = Config.ElementsRadius,
-		Radius = Config.Radius or 16,
+		Radius = Config.Radius or 12,
 		Transparent = Config.Transparent or false,
 		HideSearchBar = Config.HideSearchBar ~= false,
 		ScrollBarEnabled = Config.ScrollBarEnabled or false,
@@ -67,7 +68,7 @@ return function(Config)
 
 		Position = UDim2.new(0.5, 0, 0.5, 0),
 		UICorner = 16, -- Window.Radius (16)
-		UIPadding = 14,
+		UIPadding = 16,
 		UIElements = {},
 		CanDropdown = true,
 		Closed = false,
@@ -89,7 +90,7 @@ return function(Config)
 
 		IsPC = false,
 
-		Gap = 5,
+		Gap = 7,
 
 		TopBarButtons = {},
 		AllElements = {},
@@ -107,7 +108,7 @@ return function(Config)
 
 	Window.ElementConfig = {
 		UIPadding = (Window.NewElements and 10 or 13),
-		UICorner = Window.ElementsRadius or (Window.NewElements and 23 or 16),
+		UICorner = Window.ElementsRadius or 9,
 	}
 
 	local WindowSize = Window.Size or UDim2.new(0, 580, 0, 460)
@@ -122,20 +123,7 @@ return function(Config)
 		Window.Topbar = { Height = 52, ButtonsType = "Default" }
 	end
 
-	if not RunService:IsStudio() and Window.Folder and writefile then
-		if not isfolder("WindUI/" .. Window.Folder) then
-			makefolder("WindUI/" .. Window.Folder)
-		end
-		if not isfolder("WindUI/" .. Window.Folder .. "/assets") then
-			makefolder("WindUI/" .. Window.Folder .. "/assets")
-		end
-		if not isfolder(Window.Folder) then
-			makefolder(Window.Folder)
-		end
-		if not isfolder(Window.Folder .. "/assets") then
-			makefolder(Window.Folder .. "/assets")
-		end
-	end
+
 
 	local UICorner = New("UICorner", {
 		CornerRadius = UDim.new(0, Window.UICorner),
@@ -336,7 +324,7 @@ return function(Config)
 	-- local OpenButtonIcon = nil
 
 	local UserIcon
-	if Window.User then
+	if Window.User.Enabled then
 		local function GetUserThumb()
 			local ImageId, _ = Players:GetUserThumbnailAsync(
 				Window.User.Anonymous and 1 or Players.LocalPlayer.UserId,
@@ -510,150 +498,6 @@ return function(Config)
 	local IsVideoBG = false
 	local BGImage = nil
 
-	local BGVideo = typeof(Window.Background) == "string" and string.match(Window.Background, "^video:(.+)") or nil
-
-	local BGHttpImage = typeof(Window.Background) == "string"
-			and not BGVideo
-			and string.match(Window.Background, "^https?://.+")
-		or nil
-
-	local BGRobloxImage = typeof(Window.Background) == "string"
-			and not BGVideo
-			and string.match(Window.Background, "^rbxassetid://%d+")
-		or nil
-
-	local function GetImageExtension(url)
-		if not url or typeof(url) ~= "string" then
-			return ".png"
-		end
-		local cleanUrl = url:match("^([^?#]+)") or url
-		local ext = cleanUrl:match("%.(%w+)$")
-		if ext then
-			ext = ext:lower()
-			if ext == "jpg" or ext == "jpeg" or ext == "png" or ext == "webp" then
-				return "." .. ext
-			end
-		end
-		return ".png"
-	end
-
-	--print(GetImageExtension(BGImageUrl))
-
-	if typeof(Window.Background) == "string" and BGVideo then
-		IsVideoBG = true
-
-		if string.find(BGVideo, "http") then
-			local videoPath = (Window.Folder or "Temp") .. "/assets/." .. Creator.SanitizeFilename(BGVideo) .. ".webm"
-			if not isfile(videoPath) then
-				local success, result = pcall(function()
-					-- local response = Creator.Request({
-					-- 	Url = BGVideo,
-					-- 	Method = "GET",
-					-- 	Headers = { ["User-Agent"] = "Roblox/Exploit" },
-					-- })
-					local response = game.HttpGet and game:HttpGet(BGVideo)
-						or Creator.Request({
-							Url = BGVideo,
-							Method = "GET",
-							Headers = { ["User-Agent"] = "Roblox/Exploit" },
-						}).Body
-					--print(response)
-					writefile(videoPath, response)
-				end)
-				if not success then
-					warn("[ WindUI.Window.Background ] Failed to download video: " .. tostring(result))
-				end
-			end
-
-			local success, customAsset = pcall(function()
-				return getcustomasset(videoPath)
-			end)
-			if not success then
-				warn("[ WindUI.Window.Background ] Failed to load custom asset: " .. tostring(customAsset))
-			end
-			warn("[ WindUI.Window.Background ] VideoFrame may not work with custom video")
-			BGVideo = customAsset
-		end
-
-		BGImage = New("VideoFrame", {
-			BackgroundTransparency = 1,
-			Size = UDim2.new(1, 0, 1, 0),
-			Video = BGVideo,
-			Looped = true,
-			Volume = 0,
-		}, {
-			New("UICorner", {
-				CornerRadius = UDim.new(0, Window.UICorner),
-			}),
-		})
-		BGImage:Play()
-	elseif BGHttpImage then
-		local imagePath = (Window.Folder or "Temp")
-			.. "/assets/."
-			.. Creator.SanitizeFilename(BGHttpImage)
-			.. GetImageExtension(BGHttpImage)
-
-		if isfile and not isfile(imagePath) then
-			local success, result = pcall(function()
-				local response = game.HttpGet and game:HttpGet(BGHttpImage)
-					or Creator.Request({
-						Url = BGHttpImage,
-						Method = "GET",
-						Headers = { ["User-Agent"] = "Roblox/Exploit" },
-					}).Body
-
-				writefile(imagePath, response)
-			end)
-
-			if not success then
-				warn("[ Window.Background ] Failed to download image: " .. tostring(result))
-			end
-		end
-
-		local success, customAsset = pcall(function()
-			return getcustomasset(imagePath)
-		end)
-
-		if not success then
-			warn("[ Window.Background ] Failed to load custom asset: " .. tostring(customAsset))
-		end
-
-		BGImage = New("ImageLabel", {
-			BackgroundTransparency = 1,
-			Size = UDim2.new(1, 0, 1, 0),
-			Image = customAsset,
-			ImageTransparency = 0,
-			ScaleType = "Crop",
-		}, {
-			New("UICorner", {
-				CornerRadius = UDim.new(0, Window.UICorner),
-			}),
-		})
-	elseif BGRobloxImage then
-		BGImage = New("ImageLabel", {
-			BackgroundTransparency = 1,
-			Size = UDim2.new(1, 0, 1, 0),
-			Image = BGRobloxImage,
-			ImageTransparency = 0,
-			ScaleType = "Crop",
-		}, {
-			New("UICorner", {
-				CornerRadius = UDim.new(0, Window.UICorner),
-			}),
-		})
-	elseif Window.Background then
-		BGImage = New("ImageLabel", {
-			BackgroundTransparency = 1,
-			Size = UDim2.new(1, 0, 1, 0),
-			Image = typeof(Window.Background) == "string" and Window.Background or "",
-			ImageTransparency = 1,
-			ScaleType = "Crop",
-		}, {
-			New("UICorner", {
-				CornerRadius = UDim.new(0, Window.UICorner),
-			}),
-		})
-	end
 
 	local BottomDragFrame = Creator.NewRoundFrame(99, "Squircle", {
 		ImageTransparency = 0.8,
@@ -1111,7 +955,7 @@ return function(Config)
 
 	Window.OpenButtonMain = require("./Openbutton").New(Window)
 
-	task.spawn(function()
+	Creator.Spawn(function()
 		if Window.Icon then
 			local WindowIconContainer = New("Frame", {
 				Size = UDim2.new(0, 22, 0, 22),
@@ -1261,7 +1105,7 @@ return function(Config)
 		if Window.Close then
 			Window:Close()
 		end
-		-- task.spawn(function()
+		-- Creator.Spawn(function()
 		--     task.wait(.3)
 		--     if not Window.IsPC and Window.IsOpenButtonEnabled then
 		--         -- OpenButtonContainer.Visible = true
@@ -1314,231 +1158,55 @@ return function(Config)
 		end
 	end
 
-	function Window:Open()
-		if Window.Destroyed then
-			return
-		end
-		task.spawn(function()
-			if Window.OnOpenCallback then
-				task.spawn(function()
-					Creator.SafeCallback(Window.OnOpenCallback)
-				end)
-			end
-
-			task.wait(0.06)
-			Window.Closed = false
-
-			Window.UIElements.Main.Size = UDim2.new(Window.Size.X.Scale, Window.Size.X.Offset, 0, 100)
-
-			Tween(Window.UIElements.Main, 0.8, {
-				--GroupTransparency = 0,
-				Size = Window.Size,
-			}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
-
-			if Window.UIElements.BackgroundGradient then
-				Tween(Window.UIElements.BackgroundGradient, 0.2, {
-					ImageTransparency = 0,
-				}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
-			end
-
-			Window.UIElements.Main.Background.ImageTransparency = 1
-			Tween(Window.UIElements.Main.Background, 0.4, {
-				--Size = UDim2.new(1, 0, 1, 0),
-				ImageTransparency = Window.Transparent and Config.WindUI.TransparencyValue or 0,
-			}, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out):Play()
-
-			if BGImage then
-				if BGImage:IsA("VideoFrame") then
-					BGImage.Visible = true
-				else
-					Tween(BGImage, 0.2, {
-						ImageTransparency = Window.BackgroundImageTransparency,
-					}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
-				end
-			end
-
-			if Window.OpenButtonMain and Window.IsOpenButtonEnabled then
-				Window.OpenButtonMain:Visible(false)
-			end
-
-			--[[Config.WindUI.UIScaleObj.Scale -= 1 - 0.85
-			Tween(
-				Config.WindUI.UIScaleObj,
-				0.33,
-				{ Scale = Config.WindUI.UIScale },
-				Enum.EasingStyle.Back,
-				Enum.EasingDirection.Out
-			):Play()]]
-			Tween(
-				Blur,
-				0.25,
-				{ ImageTransparency = Window.ShadowTransparency },
-				Enum.EasingStyle.Quint,
-				Enum.EasingDirection.Out
-			):Play()
-			--[[if UIStroke then
-				Tween(UIStroke, 0.25, { Transparency = 0.8 }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
-			end]]
-
-			Tween(
-				BottomDragFrame,
-				0.45,
-				{ Size = UDim2.new(0, Window.DragFrameSize, 0, 4), ImageTransparency = 0.8 },
-				Enum.EasingStyle.Exponential,
-				Enum.EasingDirection.Out
-			):Play()
-			WindowDragModule:Set(true)
-
-			if Window.Resizable then
-				Tween(
-					ResizeHandle.ImageLabel,
-					0.45,
-					{ ImageTransparency = 0.8 },
-					Enum.EasingStyle.Exponential,
-					Enum.EasingDirection.Out
-				):Play()
-				Window.CanResize = true
-			end
-
-			Window.CanDropdown = true
-			Window.UIElements.Main.Visible = true
-			--task.spawn(function()
-			--task.wait(0.05)
-
-			Window.UIElements.Main:WaitForChild("Main").Visible = true
-
-			Config.WindUI:ToggleAcrylic(true)
-			--end)
-		end)
-	end
-	function Window:Close()
-		if Window.Destroyed then
-			return
-		end
-
-		local Close = {}
-
-		if Window.OnCloseCallback then
-			task.spawn(function()
-				Creator.SafeCallback(Window.OnCloseCallback)
-			end)
-		end
-
-		Config.WindUI:ToggleAcrylic(false)
-
-		if Window.UIElements.Main and Window.UIElements.Main:WaitForChild("Main") then
-			Window.UIElements.Main.Main.Visible = false
-		end
-
-		Window.CanDropdown = false
-		Window.Closed = true
-
-		Tween(Window.UIElements.Main, 0.9, {
-			--GroupTransparency = 1,
-			Size = UDim2.new(Window.Size.X.Scale, Window.Size.X.Offset, 0, 0),
-		}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
-		if Window.UIElements.BackgroundGradient then
-			Tween(Window.UIElements.BackgroundGradient, 0.2, {
-				ImageTransparency = 1,
-			}, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut):Play()
-		end
-
-		Tween(Window.UIElements.Main.Background, 0.3, {
-			--Size = UDim2.new(1, 0, 1, -240),
-			ImageTransparency = 1,
-		}, Enum.EasingStyle.Exponential, Enum.EasingDirection.InOut):Play()
-
-		--[[Tween(
-			Config.WindUI.UIScaleObj,
-			0.28,
-			{ Scale = Config.WindUI.UIScale - (1 - 0.85) },
-			Enum.EasingStyle.Quint,
-			Enum.EasingDirection.Out
-		):Play()]]
-		if BGImage then
-			if BGImage:IsA("VideoFrame") then
-				BGImage.Visible = false
-			else
-				Tween(BGImage, 0.3, {
-					ImageTransparency = 1,
-				}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
-			end
-		end
-		Tween(Blur, 0.25, { ImageTransparency = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
-		--[[if UIStroke then
-			Tween(UIStroke, 0.25, { Transparency = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
-		end]]
-
-		Tween(
-			BottomDragFrame,
-			0.3,
-			{ Size = UDim2.new(0, 0, 0, 4), ImageTransparency = 1 },
-			Enum.EasingStyle.Exponential,
-			Enum.EasingDirection.InOut
-		):Play()
-		Tween(
-			ResizeHandle.ImageLabel,
-			0.3,
-			{ ImageTransparency = 1 },
-			Enum.EasingStyle.Exponential,
-			Enum.EasingDirection.Out
-		):Play()
-		WindowDragModule:Set(false)
-		Window.CanResize = false
-
-		task.spawn(function()
-			task.wait(0.4)
-
-			if not Window.Closed then
-				return
-			end
-
-			Window.UIElements.Main.Visible = false
-
-			if Window.OpenButtonMain and not Window.Destroyed and not Window.IsPC and Window.IsOpenButtonEnabled then
-				Window.OpenButtonMain:Visible(true)
-			end
-		end)
-
-		function Close:Destroy()
-			task.spawn(function()
-				if Window.OnDestroyCallback then
-					task.spawn(function()
-						Creator.SafeCallback(Window.OnDestroyCallback)
-					end)
-				end
-
-				if Window.AcrylicPaint and Window.AcrylicPaint.Model then
-					Window.AcrylicPaint.Model:Destroy()
-				end
-
-				Window.Destroyed = true
-
-				task.wait(0.4)
-
-				Config.WindUI.ScreenGui:Destroy()
-				Config.WindUI.NotificationGui:Destroy()
-				Config.WindUI.DropdownGui:Destroy()
-				Config.WindUI.TooltipGui:Destroy()
-
-				Creator.DisconnectAll()
-
-				return
-			end)
-		end
-
-		return Close
-	end
-	function Window:Destroy()
-		return Window:Close():Destroy()
-	end
-	function Window:Toggle()
-		if Window.Closed then
-			Window:Open()
-		else
-			Window:Close()
-		end
-	end
+ -- Huss: interruption-safe visibility. Input state changes before animation begins.
+ Window.VisibilityGeneration = 0
+ function Window:Open()
+  if Window.Destroyed then return end
+  Window.VisibilityGeneration += 1
+  Window.Closed = false
+  Config.WindUI.ScreenGui.Enabled = true
+  Config.WindUI.DropdownGui.Enabled = true
+  Config.WindUI.TooltipGui.Enabled = true
+  Window.UIElements.Main.Visible = true
+  Window.UIElements.Main.Main.Visible = true
+  Tween(Window.UIElements.Main,0.22,{Size=Window.Size}):Play()
+  Tween(Window.UIElements.Main.Background,0.18,{ImageTransparency=Window.Transparent and Config.WindUI.TransparencyValue or 0}):Play()
+  Tween(Blur,0.2,{ImageTransparency=Window.ShadowTransparency}):Play()
+  WindowDragModule:Set(true)
+  Window.CanResize = Window.Resizable
+  Window.CanDropdown = true
+  if Window.OpenButtonMain then Window.OpenButtonMain:Visible(false) end
+  if Window.OnOpenCallback then Creator.SafeCallback(Window.OnOpenCallback) end
+ end
+ function Window:Close()
+  if Window.Destroyed then return {Destroy=function() end} end
+  Window.VisibilityGeneration += 1
+  local generation = Window.VisibilityGeneration
+  Window.Closed = true
+  Window.CanDropdown = false
+  Window.CanResize = false
+  WindowDragModule:Set(false)
+  Config.WindUI.DropdownGui.Enabled = false
+  Config.WindUI.TooltipGui.Enabled = false
+  Tween(Window.UIElements.Main,0.16,{Size=UDim2.fromOffset(Window.Size.X.Offset*0.98,Window.Size.Y.Offset*0.98)}):Play()
+  Tween(Blur,0.16,{ImageTransparency=1}):Play()
+  Creator.Delay(Creator.ReducedMotion and 0 or 0.17/Creator.AnimationSpeed,function()
+   if generation == Window.VisibilityGeneration and Window.Closed then
+    Window.UIElements.Main.Visible = false
+    Config.WindUI.ScreenGui.Enabled = false
+   end
+  end)
+  if Window.OnCloseCallback then Creator.SafeCallback(Window.OnCloseCallback) end
+  return {Destroy=function() Config.WindUI:Destroy() end}
+ end
+ function Window:Destroy() Config.WindUI:Destroy() end
+ function Window:Toggle() if Window.Closed then self:Open() else self:Close() end end
+ function Window:CollapseSidebar(collapsed)
+  self.SidebarCollapsed = collapsed
+  self.SideBarWidth = collapsed and 136 or 196
+  Tween(self.UIElements.SideBarContainer,0.2,{Size=UDim2.new(0,self.SideBarWidth,1,-self.Topbar.Height)}):Play()
+  Tween(self.UIElements.MainBar,0.2,{Size=UDim2.new(1,-self.SideBarWidth,1,-self.Topbar.Height)}):Play()
+ end
 
 	function Window:ToggleTransparency(Value)
 		-- Config.Transparent = Value
@@ -1649,7 +1317,7 @@ return function(Config)
 	end
 
 	Creator.AddSignal(UserInputService.InputBegan, function(input, isProcessed)
-		if isProcessed then
+		if isProcessed or Config.WindUI.CapturingKey then
 			return
 		end
 
@@ -1660,7 +1328,7 @@ return function(Config)
 		end
 	end)
 
-	task.spawn(function()
+	Creator.Spawn(function()
 		--task.wait(1.38583)
 		Window:Open()
 	end)
@@ -2106,7 +1774,7 @@ return function(Config)
 			LastUpTime = currentTime
 			InitialPosition = currentPosition
 
-			task.spawn(function()
+			Creator.Spawn(function()
 				task.wait(DoubleClickWindow)
 				if ClickCount == 1 then
 					ClickCount = 0

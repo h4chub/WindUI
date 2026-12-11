@@ -30,6 +30,7 @@ local TabModule = {
 
 function TabModule.Init(WindowTable, WindUITable, ToolTipParent, TabHighlight)
 	Window = WindowTable
+ table.clear(TabModule.Tabs);table.clear(TabModule.Containers);TabModule.TabCount=0;TabModule.SelectedTab=nil
 	WindUI = WindUITable
 	TabModule.ToolTipParent = ToolTipParent
 	TabModule.TabHighlight = TabHighlight
@@ -59,7 +60,7 @@ function TabModule.New(Config, UIScale)
 		ContainerFrame = nil,
 		UICorner = Window.UICorner - (Window.UIPadding / 2),
 
-		Gap = Window.NewElements and 1 or 6,
+		Gap = 7,
 
 		TabPaddingX = 4 + (Window.UIPadding / 2),
 		TabPaddingY = 3 + (Window.UIPadding / 2),
@@ -275,7 +276,7 @@ function TabModule.New(Config, UIScale)
 		}),
 	})
 
-	-- Tab.UIElements.ContainerFrame.UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	-- Creator.AddSignal(Tab.UIElements.ContainerFrame.UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
 	--     Tab.UIElements.ContainerFrame.CanvasSize = UDim2.new(0,0,0,Tab.UIElements.ContainerFrame.UIListLayout.AbsoluteContentSize.Y+Window.UIPadding*2)
 	-- end)
 
@@ -372,7 +373,7 @@ function TabModule.New(Config, UIScale)
 	if Tab.Desc then
 		Creator.AddSignal(Tab.UIElements.Main.InputBegan, function()
 			IsHovering = true
-			hoverTimer = task.spawn(function()
+			hoverTimer = Creator.Spawn(function()
 				task.wait(0.35)
 				if IsHovering and not ToolTip then
 					ToolTip = CreateToolTip(Tab.Desc, TabModule.ToolTipParent, true)
@@ -436,7 +437,7 @@ function TabModule.New(Config, UIScale)
 			),
 		}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
 
-		task.spawn(function()
+		Creator.Spawn(function()
 			task.wait(0.48)
 
 			if Tab.Elements[elemindex].Highlight then
@@ -506,7 +507,7 @@ function TabModule.New(Config, UIScale)
 		return TabModule:SelectTab(Tab.Index)
 	end
 
-	task.spawn(function()
+	Creator.Spawn(function()
 		local EmptyPageIcon
 		if Tab.CustomEmptyPage.Icon then
 			EmptyPageIcon =
@@ -563,7 +564,7 @@ function TabModule.New(Config, UIScale)
 			}) or nil,
 		})
 
-		-- Empty.TextLabel:GetPropertyChangedSignal("TextBounds"):Connect(function()
+		-- Creator.AddSignal(Empty.TextLabel:GetPropertyChangedSignal("TextBounds"), function()
 		--     Empty.TextLabel.Size = UDim2.new(0,Empty.TextLabel.TextBounds.X,0,Empty.TextLabel.TextBounds.Y)
 		-- end)
 
@@ -582,7 +583,7 @@ function TabModule:OnChange(func)
 end
 
 function TabModule:SelectTab(TabIndex)
-	if not TabModule.Tabs[TabIndex].Locked then
+	if TabModule.Tabs[TabIndex] and not TabModule.Tabs[TabIndex].Locked then
 		TabModule.SelectedTab = TabIndex
 
 		for _, TabObject in next, TabModule.Tabs do
@@ -625,20 +626,12 @@ function TabModule:SelectTab(TabIndex)
 		end
 		TabModule.Tabs[TabIndex].Selected = true
 
-		task.spawn(function()
-			for _, ContainerObject in next, TabModule.Containers do
-				ContainerObject.AnchorPoint = Vector2.new(0, 0.05)
-				ContainerObject.Visible = false
-			end
-			TabModule.Containers[TabIndex].Visible = true
-			local TweenService = game:GetService("TweenService")
 
-			local tweenInfo = TweenInfo.new(0.15, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
-			local tween = TweenService:Create(TabModule.Containers[TabIndex], tweenInfo, {
-				AnchorPoint = Vector2.new(0, 0),
-			})
-			tween:Play()
-		end)
+  for _, container in pairs(TabModule.Containers) do container.Visible = false end
+  local container = TabModule.Containers[TabIndex]
+  container.AnchorPoint = Vector2.new(0,0.012)
+  container.Visible = true
+  Creator.Tween(container,0.16,{AnchorPoint=Vector2.new(0,0)}):Play()
 
 		TabModule.OnChangeFunc(TabIndex)
 	end
