@@ -209,7 +209,7 @@ return function(Config)
 			1,
 			Window.ScrollBarEnabled and -3 - (Window.UIPadding / 2) or 0,
 			1,
-			not Window.HideSearchBar and -39 - 6 or 0
+			0
 		),
 		Position = UDim2.new(0, 0, 1, 0),
 		AnchorPoint = Vector2.new(0, 1),
@@ -262,7 +262,7 @@ return function(Config)
 		New("Frame", {
 			Name = "Content",
 			BackgroundTransparency = 1,
-			Size = UDim2.new(1, 0, 1, not Window.HideSearchBar and -39 - 6 - Window.UIPadding or -Window.UIPadding / 2),
+			Size = UDim2.new(1, 0, 1, -Window.UIPadding / 2),
 			Position = UDim2.new(0, 0, 1, -Window.UIPadding / 2),
 			AnchorPoint = Vector2.new(0, 1),
 		}),
@@ -2154,9 +2154,23 @@ return function(Config)
 		--     Window.CanResize = false
 		-- end, 996)
 
-		local SearchLabel = CreateLabel("Search", "search", Window.UIElements.SideBarContainer, true)
-		SearchLabel.Size = UDim2.new(1, -Window.UIPadding / 2, 0, 39)
-		SearchLabel.Position = UDim2.new(0, Window.UIPadding / 2, 0,--[[Window.UIPadding/2]] 0)
+		local Topbar = Window.UIElements.Main.Main.Topbar
+		local SearchLabel = CreateLabel("Search", "search", Topbar, true)
+		SearchLabel.Size = UDim2.fromOffset(Window.SideBarWidth - Window.UIPadding / 2, 39)
+		SearchLabel.AnchorPoint = Vector2.new(1, 0.5)
+		local function PositionSearch()
+			-- A sibling keeps the original button cluster's size and placement intact.
+			local width = Topbar.Right.AbsoluteSize.X / Config.WindUI.UIScale
+			if Window.Topbar.ButtonsType == "Default" then
+				SearchLabel.Position = UDim2.new(1, -width - 9, 0.5, 0)
+			else
+				SearchLabel.Position = UDim2.new(1, 0, 0.5, 0)
+			end
+		end
+		Creator.AddSignal(Topbar.Right:GetPropertyChangedSignal("AbsoluteSize"), PositionSearch)
+		Creator.AddSignal(Config.WindUI.ScreenGui:GetPropertyChangedSignal("AbsoluteSize"), PositionSearch)
+		PositionSearch()
+		Window.UIElements.Search = SearchLabel
 
 		Creator.AddSignal(SearchLabel.MouseButton1Click, function()
 			if IsOpen then

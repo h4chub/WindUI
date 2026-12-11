@@ -2,9 +2,14 @@
 
 ## 0.2.1-dev (unreleased)
 
+- Moved the existing search control beside the default minimize button without changing the three window buttons or search callback.
+- Moved the optional banner into the former sidebar search slot, directly above tabs.
+- Added image-only display, numeric/content asset IDs, configurable image source resolution, and aspect-preserving Fit/Crop modes. No default banner image or forced text.
+- Captured an actual updated Studio preview; 16 banner/search assertions, three original button geometry checks, and minimum-size layout checks passed.
+
 - Restored the original WindUI appearance and interaction code from official upstream 1.6.66.
 - Removed the rejected v0.2.0-dev visual modifications. Its existing tag and history remain intact.
-- Retained only an optional title/image sidebar banner with configurable height. Disabled matches the upstream layout exactly.
+- Retained an optional title/image sidebar banner with configurable height. The initial restoration's disabled-banner render matched upstream exactly, before the later authorized search relocation.
 - Added matched Studio screenshots and upstream source-hash validation.
 - Publication held pending user review.
 

@@ -3,8 +3,8 @@
 The user rejected v0.2.0-dev's visual redesign. WindUI's official appearance and behavior are locked to upstream d2c9bac5f96f997418d680d19cb759892542e492 (1.6.66).
 
 - Preserve the original window, font, tabs, sidebar, controls, notifications, animation code, spacing, radii, icons, themes, colors, transparency and shadows.
-- The sidebar banner is the only approved visual addition. Do not redesign any surrounding component to accommodate it.
-- With Banner disabled, the library must remain visually identical to upstream.
+- The only authorized layout exceptions are the original search control immediately left of the default minimize button, and the optional banner in the vacated sidebar search slot directly above tabs. Keep the three window buttons untouched.
+- The banner supports image-only content, configurable sources and height, and aspect-preserving Fit/Crop. No default banner image or forced branding. All other appearance and behavior remain locked.
 - Do not introduce the rejected Huss themes, accent rails, custom toggle/slider/dropdown designs, status badges, compact sidebar, accent animation or font replacement.
 - Functional changes may remain only when they leave the original appearance and behavior intact.
 - Compare actual renders using identical dimensions, theme, tabs, controls and values. Keep original screenshots and provenance.

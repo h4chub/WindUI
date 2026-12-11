@@ -19,11 +19,11 @@ comparison.Show('Original',false)
 comparison.Show('Modified',true)
 -- Capture the settled banner window at the same dimensions.
 comparison.Show('Modified',false)
--- Capture exact upstream appearance with the banner disabled.
+-- Capture relocated top-bar search with no reserved banner space.
 ```
 
 ComparisonScenario.lua supplies identical dimensions, theme, tabs, components and values. The baseline uses upstream's SetParent API; its UI components, original font and original icon data are unmodified. Generated XML is ignored by Git. It is not a production bundle.
 
-Checks.lua contains banner geometry and validation assertions. legacy/ and the old build_preview.py are retained only as historical harnesses; their v0.2 custom-component assertions are obsolete.
+Checks.lua contains banner/search geometry, aspect-ratio and source validation assertions. legacy/ and the old build_preview.py are retained only as historical harnesses; their v0.2 custom-component assertions are obsolete.
 
 Never run the fixtures in an active Roblox Player session. Actual screenshots and provenance are under docs/huss/restoration/.

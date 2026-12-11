@@ -4,7 +4,8 @@ function Scenario.Create(ui,banner)
  local window=ui:CreateWindow({Title='WindUI',Author='Comparison',
   Size=UDim2.fromOffset(720,520),Theme='Dark',HideSearchBar=false,
   User={Enabled=false},OpenButton={Enabled=false},AutoScale=false,
-  Banner=banner and {Enabled=true,Title='Huss Hub',Height=80,Image=''} or false})
+  Banner=banner and {Enabled=true,ImageOnly=true,Height=80,ScaleType='Crop',
+   Image='rbxasset://textures/sky/sky512_ft.tex'} or false})
  local controls=window:Tab({Title='Controls',Icon='sliders-horizontal'})
  controls:Section({Title='Controls',Desc='Original WindUI components and defaults.'})
  controls:Toggle({Title='Notifications',Desc='Show a confirmation after saving.',Value=true,Callback=function() end})

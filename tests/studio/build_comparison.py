@@ -44,6 +44,7 @@ sp,_=item(root,'StarterPlayer','StarterPlayer');scripts,_=item(sp,'StarterPlayer
 for name,base,original in [('Original',UP,True),('Modified',ROOT,False)]:
  folder,_=item(scripts,'Folder',name);add_library(folder,base,original)
 scenario,pr=item(scripts,'ModuleScript','ComparisonScenario');source(pr,(ROOT/'tests/studio/ComparisonScenario.lua').read_text())
+checks,pr=item(scripts,'ModuleScript','BannerChecks');source(pr,(ROOT/'tests/studio/Checks.lua').read_text())
 controller,pr=item(scripts,'ModuleScript','Comparison')
 source(pr,'''local Comparison={}
 function Comparison.Show(which,banner)

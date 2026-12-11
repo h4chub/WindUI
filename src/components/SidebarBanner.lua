@@ -1,8 +1,25 @@
--- Optional content above the existing WindUI tab list. No surrounding styles change.
+-- Optional content in the former sidebar search slot. No surrounding styles change.
 local Creator=require('../modules/Creator')
 local Banner={}
+
+local function contentId(value)
+ if type(value)=='number' then
+  assert(value>0 and value<math.huge and value%1==0,'Banner.Image ID must be a positive integer')
+  return 'rbxassetid://'..string.format('%.0f',value)
+ end
+ assert(type(value)=='string','Banner.Image must be an image source or numeric asset ID')
+ if value:match('^%d+$') then return 'rbxassetid://'..value end
+ local asset=value:match('^https?://www%.roblox%.com/asset/%?id=(%d+)$')
+  or value:match('^https?://www%.roblox%.com/asset%?id=(%d+)$')
+ if asset then return 'rbxassetid://'..asset end
+ assert(value=='' or value:match('^rbxassetid://%d+$') or value:match('^rbxasset://.+')
+  or value:match('^rbxgameasset://.+') or value:match('^rbxthumb://.+'),
+  'Unsupported banner source; use a Roblox content ID or configure ResolveImage')
+ return value
+end
+
 function Banner.Mount(window,config)
- local options={Enabled=false,Title='Huss Hub',Image='',Height=80}
+ local options={Enabled=false,Title='',Image='',Height=80,ImageOnly=false,ScaleType='Fit'}
  local list=window.UIElements.SideBar
  local content=window.UIElements.SideBarContainer.Content
  local originalListSize,originalContentSize=list.Size,content.Size
@@ -11,16 +28,16 @@ function Banner.Mount(window,config)
   if frame then return end
   local padding=window.UIPadding/2
   frame=Creator.NewRoundFrame(window.UICorner-padding,'Squircle',{
-   Name='HussHubBanner',Parent=window.UIElements.SideBarContainer,
-   Position=UDim2.fromOffset(padding,-originalListSize.Y.Offset),
+   Name='SidebarBanner',Parent=window.UIElements.SideBarContainer,
+   Position=UDim2.fromOffset(padding,0),
    Size=UDim2.new(1,-padding,0,options.Height),ClipsDescendants=true,
    ThemeTag={ImageColor3='WindowSearchBarBackground'},ImageTransparency=0,
   })
   image=Creator.New('ImageLabel',{Name='BannerImage',Parent=frame,
-   Size=UDim2.fromScale(1,1),ScaleType=Enum.ScaleType.Crop,BackgroundTransparency=1,Visible=false})
+   Size=UDim2.fromScale(1,1),ScaleType=Enum.ScaleType.Fit,BackgroundTransparency=1,Visible=false})
   label=Creator.New('TextLabel',{Name='BannerTitle',Parent=frame,
    Position=UDim2.fromOffset(padding,0),Size=UDim2.new(1,-padding*2,1,0),
-   BackgroundTransparency=1,Text='Huss Hub',TextSize=18,
+   BackgroundTransparency=1,Text='',TextSize=18,
    TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,
    FontFace=Font.new(Creator.Font,Enum.FontWeight.SemiBold),ThemeTag={TextColor3='Text'}})
   window.UIElements.Banner=frame
@@ -34,14 +51,21 @@ function Banner.Mount(window,config)
   end
   assert(type(nextOptions.Enabled)=='boolean','Banner.Enabled must be boolean')
   assert(type(nextOptions.Title)=='string','Banner.Title must be a string')
+  assert(type(nextOptions.ImageOnly)=='boolean','Banner.ImageOnly must be boolean')
+  assert(nextOptions.ScaleType=='Fit' or nextOptions.ScaleType=='Crop','Banner.ScaleType must be Fit or Crop (never Stretch)')
   assert(type(nextOptions.Height)=='number' and nextOptions.Height==nextOptions.Height and nextOptions.Height>=24 and nextOptions.Height<=240,'Banner.Height must be 24 to 240 pixels')
-  local id=nextOptions.Image
-  if type(id)=='number' then id='rbxassetid://'..tostring(id) end
-  assert(type(id)=='string' and (id=='' or id:match('^rbxassetid://%d+$') or id:match('^rbxasset://')),'Banner.Image expects a Roblox content ID')
-  nextOptions.Image=id;options=nextOptions;self.BannerConfig=options
+  if nextOptions.ResolveImage==false then nextOptions.ResolveImage=nil end
+  assert(nextOptions.ResolveImage==nil or type(nextOptions.ResolveImage)=='function','Banner.ResolveImage must be a function or false')
+  local source=nextOptions.Image
+  assert(type(source)=='string' or type(source)=='number','Banner.Image must be a string or number')
+  if source~='' and nextOptions.ResolveImage then source=nextOptions.ResolveImage(source) end
+  local id=contentId(source) -- Resolve and validate before changing current state.
+  options=nextOptions;self.BannerConfig=table.clone(options)
   if options.Enabled then
    ensureFrame();frame.Visible=true;frame.Size=UDim2.new(1,-window.UIPadding/2,0,options.Height)
-   label.Text=options.Title;image.Image=id;image.Visible=id~=''
+   frame.ImageTransparency=options.ImageOnly and 1 or 0
+   label.Text=options.Title;label.Visible=not options.ImageOnly and options.Title~=''
+   image.Image=id;image.Visible=id~='';image.ScaleType=Enum.ScaleType[options.ScaleType]
    local reserved=options.Height+6
    list.Size=originalListSize-UDim2.fromOffset(0,reserved)
    content.Size=originalContentSize-UDim2.fromOffset(0,reserved)
@@ -55,6 +79,6 @@ function Banner.Mount(window,config)
  elseif type(config)=='table' then
   local initial=table.clone(config);if initial.Enabled==nil then initial.Enabled=true end
   window:SetBanner(initial)
- else window.BannerConfig=options end
+ else window.BannerConfig=table.clone(options) end
 end
 return Banner

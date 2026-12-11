@@ -8,8 +8,8 @@ All original typography, themes, colors, radii, spacing, shadows, tabs, controls
 |---|---|
 | src/Init.lua | Keeps keyless initialization and normal PlayerGui parenting. No style overrides. |
 | src/modules/Creator.lua | Uses the same upstream icon resolver with locally loaded original packs; disconnects all signals without skipping array entries. Original font, rendering and Tween implementation restored. |
-| src/components/window/Init.lua | One optional banner-mount call after original window construction. The rest matches upstream. |
-| src/components/SidebarBanner.lua | Optional title/image banner above the original tab list. Disabled restores exact original dimensions. |
+| src/components/window/Init.lua | Moves the original CreateLabel search instance into the top bar, keeps its callback unchanged, removes its former sidebar reservation, and mounts the optional banner. Window button construction is unchanged. |
+| src/components/SidebarBanner.lua | Optional banner in the vacated search slot. Configurable content sources, image-only display, height and aspect-preserving Fit/Crop. No default image or forced text. Disabled removes only the banner reservation. |
 | src/modules/IconProvider.lua | Upstream resolver and six original pinned icon packs, without runtime code fetching. |
 
 The custom Huss themes, status cards, redesigned toggles/sliders/dropdowns, selection rails, compact sidebar, accent pulse and Builder Sans substitution are removed from the current library. They remain archived in v0.2.0-dev.
