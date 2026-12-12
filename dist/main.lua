@@ -1,5 +1,5 @@
 --[[
-Huss WindUI v0.2.1-dev | 2026-12-11
+Huss WindUI v0.2.1-dev | 2026-12-12
 Maintained fork: https://github.com/h4chub/WindUI
 Original WindUI by Footagesus (Footages, .ftgs, oftgs).
 Copyright (c) 2026 Footages. MIT License; see LICENSE.
@@ -36304,6 +36304,11 @@ af.Size=ah-UDim2.fromOffset(0,u)
 ag.Size=b-UDim2.fromOffset(0,u)
 ac.BannerLoadStatus=s==''and'Idle'or'Loading'
 if s~=''then
+if t then
+
+
+k.Image=t;k.Visible=t~='';ac.BannerLoadStatus='Assigned'
+else
 local v=n
 local w=ae.ResolveImage
 o=task.defer(function()
@@ -36313,6 +36318,7 @@ o=nil
 if x then k.Image=y;k.Visible=y~='';ac.BannerLoadStatus='Assigned'
 else ac.BannerLoadStatus='Failed'end
 end)
+end
 end
 else
 ac.BannerLoadStatus='Idle'
