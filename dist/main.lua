@@ -24452,15 +24452,28 @@ return{
 }end function a.h()
 
 
+local function lazyPack(b)
+local c={}
+local function resolve()
+local d=b()
+for e,f in pairs(d)do rawset(c,e,f)end
+setmetatable(c,nil)
+return c
+end
+return setmetatable(c,{
+__index=function(d,e)return resolve()[e]end,
+__iter=function()return next,resolve()end,
+})
+end
 local b={
 IconsType='lucide',New=nil,IconThemeTag=nil,
 Icons={
-lucide=a.load'b',
-solar=a.load'c',
-craft=a.load'd',
-geist=a.load'e',
-sfsymbols=a.load'f',
-gravity=a.load'g',
+lucide=lazyPack(function()return a.load'b'end),
+solar=lazyPack(function()return a.load'c'end),
+craft=lazyPack(function()return a.load'd'end),
+geist=lazyPack(function()return a.load'e'end),
+sfsymbols=lazyPack(function()return a.load'f'end),
+gravity=lazyPack(function()return a.load'g'end),
 },
 }
 local function parseIconString(c)
