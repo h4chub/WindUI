@@ -1,13 +1,26 @@
--- Upstream icon resolver with the same six pinned packs, loaded locally.
+-- Upstream resolver and pinned data. Allocate a pack only when its fields are used.
+local function lazyPack(load)
+ local proxy={}
+ local function resolve()
+  local pack=load()
+  for key,value in pairs(pack) do rawset(proxy,key,value) end
+  setmetatable(proxy,nil)
+  return proxy
+ end
+ return setmetatable(proxy,{
+  __index=function(_,key) return resolve()[key] end,
+  __iter=function() return next,resolve() end,
+ })
+end
 local IconModule = {
  IconsType='lucide', New=nil, IconThemeTag=nil,
  Icons={
-  lucide=require('../Icons/lucide/dist/Icons'),
-  solar=require('../Icons/solar/dist/Icons'),
-  craft=require('../Icons/craft/dist/Icons'),
-  geist=require('../Icons/geist/dist/Icons'),
-  sfsymbols=require('../Icons/sfsymbols/dist/Icons'),
-  gravity=require('../Icons/gravity/dist/Icons'),
+  lucide=lazyPack(function() return require('../Icons/lucide/dist/Icons') end),
+  solar=lazyPack(function() return require('../Icons/solar/dist/Icons') end),
+  craft=lazyPack(function() return require('../Icons/craft/dist/Icons') end),
+  geist=lazyPack(function() return require('../Icons/geist/dist/Icons') end),
+  sfsymbols=lazyPack(function() return require('../Icons/sfsymbols/dist/Icons') end),
+  gravity=lazyPack(function() return require('../Icons/gravity/dist/Icons') end),
  },
 }
 local function parseIconString(iconString)
