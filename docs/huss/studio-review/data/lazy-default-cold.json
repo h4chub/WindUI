@@ -1,0 +1,182 @@
+[
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 1208.925625003758,
+    "Variant": "Baseline",
+    "ConstructionMs": 839.5769166672835,
+    "Banner": false,
+    "Run": 1,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 863.0322500030161,
+    "Variant": "Candidate",
+    "ConstructionMs": 351.76504166884115,
+    "Banner": false,
+    "Run": 1,
+    "Attempts": 5
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 867.4349583307048,
+    "Variant": "Baseline",
+    "ConstructionMs": 369.7967499974766,
+    "Banner": true,
+    "Run": 1,
+    "Attempts": 5
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 782.5952083294396,
+    "Variant": "Candidate",
+    "ConstructionMs": 367.03554166160757,
+    "Banner": true,
+    "Run": 1,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 769.569791671529,
+    "Variant": "Candidate",
+    "ConstructionMs": 347.28104167152196,
+    "Banner": true,
+    "Run": 2,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 767.7507499975036,
+    "Variant": "Baseline",
+    "ConstructionMs": 372.2810416657012,
+    "Banner": true,
+    "Run": 2,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 733.5467083321419,
+    "Variant": "Candidate",
+    "ConstructionMs": 366.63916666293517,
+    "Banner": false,
+    "Run": 2,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 833.8029166625347,
+    "Variant": "Baseline",
+    "ConstructionMs": 356.4271249997546,
+    "Banner": false,
+    "Run": 2,
+    "Attempts": 5
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 776.440375004313,
+    "Variant": "Baseline",
+    "ConstructionMs": 368.9807499977178,
+    "Banner": false,
+    "Run": 3,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 842.8904166648863,
+    "Variant": "Candidate",
+    "ConstructionMs": 384.6075416659005,
+    "Banner": false,
+    "Run": 3,
+    "Attempts": 5
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 774.2300416648504,
+    "Variant": "Baseline",
+    "ConstructionMs": 368.37050000031013,
+    "Banner": true,
+    "Run": 3,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 860.0042083344306,
+    "Variant": "Candidate",
+    "ConstructionMs": 376.28941666480387,
+    "Banner": true,
+    "Run": 3,
+    "Attempts": 5
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 766.3047916648793,
+    "Variant": "Candidate",
+    "ConstructionMs": 367.3802083285409,
+    "Banner": true,
+    "Run": 4,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 1054.734916666348,
+    "Variant": "Baseline",
+    "ConstructionMs": 385.2773333346704,
+    "Banner": true,
+    "Run": 4,
+    "Attempts": 5
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 1544.143916667963,
+    "Variant": "Candidate",
+    "ConstructionMs": 488.6075000031269,
+    "Banner": false,
+    "Run": 4,
+    "Attempts": 3
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 1189.8132083297241,
+    "Variant": "Baseline",
+    "ConstructionMs": 596.3822916673962,
+    "Banner": false,
+    "Run": 4,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 1583.6342916663853,
+    "Variant": "Baseline",
+    "ConstructionMs": 652.4917499991716,
+    "Banner": false,
+    "Run": 5,
+    "Attempts": 2
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 1389.7549166649696,
+    "Variant": "Candidate",
+    "ConstructionMs": 1042.416416668857,
+    "Banner": false,
+    "Run": 5,
+    "Attempts": 2
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 1398.7087916611927,
+    "Variant": "Baseline",
+    "ConstructionMs": 967.6254999940284,
+    "Banner": true,
+    "Run": 5,
+    "Attempts": 3
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "FirstClickMs": 1219.9113333335845,
+    "Variant": "Candidate",
+    "ConstructionMs": 705.1304999986314,
+    "Banner": true,
+    "Run": 5,
+    "Attempts": 3
+  }
+]

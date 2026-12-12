@@ -1,0 +1,36 @@
+  03:54:16.248  [REVIEW_ICON] PASS lucide  -  Client - ReviewChecks:107
+  03:54:16.259  [REVIEW_ICON] PASS solar  -  Client - ReviewChecks:107
+  03:54:16.263  [REVIEW_ICON] PASS craft  -  Client - ReviewChecks:107
+  03:54:16.264  [REVIEW_ICON] PASS geist  -  Client - ReviewChecks:107
+  03:54:16.276  [REVIEW_ICON] PASS sfsymbols  -  Client - ReviewChecks:107
+  03:54:16.277  [REVIEW_ICON] PASS gravity  -  Client - ReviewChecks:107
+  03:54:16.278  [REVIEW_ICON] COMPLETE 6  -  Client - ReviewChecks:111
+  03:54:17.854  [REVIEW_CHECK] PASS Original mouse search opens  -  Client - ReviewChecks:6
+  03:54:18.288  [REVIEW_CHECK] PASS Shortcut does not steal active input  -  Client - ReviewChecks:6
+  03:54:18.737  [REVIEW_CHECK] PASS Shortcut focuses original search field  -  Client - ReviewChecks:6
+  03:54:18.954  [REVIEW_CHECK] PASS Top control match identified  -  Client - ReviewChecks:6
+  03:54:19.237  [REVIEW_CHECK] PASS Enter selects tab and scrolls control into view  -  Client - ReviewChecks:6
+  03:54:19.238  [REVIEW_CHECK] PASS Enter does not activate the control  -  Client - ReviewChecks:6
+  03:54:19.239  [REVIEW_LIMIT] VirtualInput reserves Escape for CoreGui; invoking the same cancellation handler. Physical Escape needs human review.  -  Client - ReviewChecks:39
+  03:54:19.504  [REVIEW_CHECK] PASS Esc restores original tab and scroll  -  Client - ReviewChecks:6
+  03:54:19.504  [REVIEW_CHECK] PASS Esc releases search focus  -  Client - ReviewChecks:6
+  03:54:19.721  [REVIEW_CHECK] PASS Existing profile custom data stores size/tab/position/scroll  -  Client - ReviewChecks:6
+  03:54:20.039  [REVIEW_CHECK] PASS Existing profile load restores window state  -  Client - ReviewChecks:6
+  03:54:20.039  [REVIEW_CHECK] PASS Restored geometry clamped into viewport  -  Client - ReviewChecks:6
+  03:54:20.039  [REVIEW_CHECK] PASS Stale schema safely ignored  -  Client - ReviewChecks:6
+  03:54:20.039  [REVIEW_CHECK] PASS Malformed fields use safe defaults  -  Client - ReviewChecks:6
+  03:54:20.039  [REVIEW_CHECK] PASS Incompatible existing state never overwritten  -  Client - ReviewChecks:6
+  03:54:20.039  [REVIEW_CHECK] PASS Reduced motion skips decorative duration  -  Client - ReviewChecks:6
+  03:54:20.121  [REVIEW_CHECK] PASS Reduced close has no decorative delay  -  Client - ReviewChecks:6
+  03:54:20.204  [REVIEW_CHECK] PASS Reduced reopen interactive  -  Client - ReviewChecks:6
+  03:54:20.204  [REVIEW_CHECK] PASS Default motion restored  -  Client - ReviewChecks:6
+  03:54:20.204  [REVIEW_CHECK] PASS Slow banner resolver does not block or change reserved height  -  Client - ReviewChecks:6
+  03:54:20.454  [REVIEW_CHECK] PASS Search interactive while banner is pending  -  Client - ReviewChecks:6
+  03:54:20.687  [REVIEW_CHECK] PASS Missing art retains layout without blocking  -  Client - ReviewChecks:6
+  03:54:20.955  [REVIEW_CHECK] PASS Minimum-width search and window buttons do not overlap  -  Client - ReviewChecks:6
+  03:54:21.203  [REVIEW_CHECK] PASS Minimum-width search hitbox works  -  Client - ReviewChecks:6
+  03:54:21.571  [REVIEW_CHECK] PASS Minimum-width minimize hitbox works  -  Client - ReviewChecks:6
+  03:54:22.587  [REVIEW_CHECK] COMPLETE 24  -  Client - ReviewChecks:85
+  03:54:22.587  [FINAL_CHECKS] 24  -  Client
+  03:54:40.919  [FINAL_WINDOW] PASS fullscreen and return at minimum size  -  Client
+  03:54:41.304  [FINAL_WINDOW] PASS original close dialog and cancel  -  Client

@@ -1,0 +1,92 @@
+[
+  {
+    "CloseHiddenMs": 447.73787500162143,
+    "DragDistance": 40,
+    "Variant": "Baseline",
+    "OpenReadyMs": 67.51437499769963,
+    "OpenSettledMs": 650.1189999980852,
+    "DragFirstChangeMs": 17.46208333497634,
+    "CloseInputMs": 32.171291662962176
+  },
+  {
+    "CloseHiddenMs": 449.45900000311667,
+    "DragDistance": 40,
+    "Variant": "Candidate",
+    "OpenReadyMs": 66.4841666657594,
+    "OpenSettledMs": 650.7012083311565,
+    "DragFirstChangeMs": 15.90050000231713,
+    "CloseInputMs": 33.42450000491226
+  },
+  {
+    "CloseHiddenMs": 449.3625000031898,
+    "DragDistance": 40,
+    "Variant": "Baseline",
+    "OpenReadyMs": 67.34616666653892,
+    "OpenSettledMs": 651.6201250051381,
+    "DragFirstChangeMs": 19.004875000973698,
+    "CloseInputMs": 33.70779167016735
+  },
+  {
+    "CloseHiddenMs": 449.54891666566255,
+    "DragDistance": 40,
+    "Variant": "Candidate",
+    "OpenReadyMs": 67.4677083370625,
+    "OpenSettledMs": 650.9889166700304,
+    "DragFirstChangeMs": 15.616999997291714,
+    "CloseInputMs": 33.6709166658693
+  },
+  {
+    "CloseHiddenMs": 448.9047499955632,
+    "DragDistance": 40,
+    "Variant": "Baseline",
+    "OpenReadyMs": 67.67133333050879,
+    "OpenSettledMs": 651.2687499998719,
+    "DragFirstChangeMs": 17.232541664270684,
+    "CloseInputMs": 32.90012499928707
+  },
+  {
+    "CloseHiddenMs": 444.42891667131335,
+    "DragDistance": 40,
+    "Variant": "Candidate",
+    "OpenReadyMs": 66.7492916691117,
+    "OpenSettledMs": 651.6016666719224,
+    "DragFirstChangeMs": 16.876708330528345,
+    "CloseInputMs": 28.044124999723863
+  },
+  {
+    "CloseHiddenMs": 448.5073750038282,
+    "DragDistance": 40,
+    "Variant": "Baseline",
+    "OpenReadyMs": 67.27604166371748,
+    "OpenSettledMs": 650.6157083349535,
+    "DragFirstChangeMs": 17.186833327286877,
+    "CloseInputMs": 32.795458333566785
+  },
+  {
+    "CloseHiddenMs": 449.66320833191276,
+    "DragDistance": 40,
+    "Variant": "Candidate",
+    "OpenReadyMs": 67.46866666071583,
+    "OpenSettledMs": 652.4516666613636,
+    "DragFirstChangeMs": 16.58129166753497,
+    "CloseInputMs": 34.01033332920633
+  },
+  {
+    "CloseHiddenMs": 448.5507499994128,
+    "DragDistance": 40,
+    "Variant": "Baseline",
+    "OpenReadyMs": 67.08287500077859,
+    "OpenSettledMs": 650.9790833370062,
+    "DragFirstChangeMs": 15.864791661442723,
+    "CloseInputMs": 33.353374994476326
+  },
+  {
+    "CloseHiddenMs": 449.0382083313307,
+    "DragDistance": 40,
+    "Variant": "Candidate",
+    "OpenReadyMs": 66.7043333305628,
+    "OpenSettledMs": 650.4186249949271,
+    "DragFirstChangeMs": 16.82404166786,
+    "CloseInputMs": 32.742750001489185
+  }
+]

@@ -1,0 +1,282 @@
+[
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 766.4728333329549,
+    "Run": 1,
+    "FeaturesEnabled": false,
+    "Variant": "Baseline",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": false,
+    "FirstClickMs": 1134.1572083329083,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 371.2562083310331,
+    "Run": 1,
+    "FeaturesEnabled": true,
+    "Variant": "Candidate",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": false,
+    "FirstClickMs": 733.829999997397,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 390.07120833412046,
+    "Run": 1,
+    "FeaturesEnabled": false,
+    "Variant": "Baseline",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": true,
+    "FirstClickMs": 749.7247916689957,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 371.89229166688165,
+    "Run": 1,
+    "FeaturesEnabled": true,
+    "Variant": "Candidate",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": true,
+    "FirstClickMs": 733.330750001187,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 377.98900000052527,
+    "Run": 2,
+    "FeaturesEnabled": true,
+    "Variant": "Candidate",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": true,
+    "FirstClickMs": 750.6221666699275,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 506.3357500039274,
+    "Run": 2,
+    "FeaturesEnabled": false,
+    "Variant": "Baseline",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": true,
+    "FirstClickMs": 919.2340416702791,
+    "Attempts": 5
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 431.50012499972945,
+    "Run": 2,
+    "FeaturesEnabled": true,
+    "Variant": "Candidate",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": false,
+    "FirstClickMs": 783.9789999998175,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 440.3470416655182,
+    "Run": 2,
+    "FeaturesEnabled": false,
+    "Variant": "Baseline",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": false,
+    "FirstClickMs": 783.8451249990612,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 480.937416665256,
+    "Run": 3,
+    "FeaturesEnabled": false,
+    "Variant": "Baseline",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": false,
+    "FirstClickMs": 822.5503749999916,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 374.74604167073267,
+    "Run": 3,
+    "FeaturesEnabled": true,
+    "Variant": "Candidate",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": false,
+    "FirstClickMs": 733.7810000026366,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 416.77441666979576,
+    "Run": 3,
+    "FeaturesEnabled": false,
+    "Variant": "Baseline",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": true,
+    "FirstClickMs": 780.7752083390369,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 389.71016666619107,
+    "Run": 3,
+    "FeaturesEnabled": true,
+    "Variant": "Candidate",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": true,
+    "FirstClickMs": 750.0631250004517,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 399.5395833335351,
+    "Run": 4,
+    "FeaturesEnabled": true,
+    "Variant": "Candidate",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": true,
+    "FirstClickMs": 766.3883333298145,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 372.0483333308948,
+    "Run": 4,
+    "FeaturesEnabled": false,
+    "Variant": "Baseline",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": true,
+    "FirstClickMs": 737.5567916678847,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 465.1574166637147,
+    "Run": 4,
+    "FeaturesEnabled": true,
+    "Variant": "Candidate",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": false,
+    "FirstClickMs": 881.3110416667769,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 370.75950000144076,
+    "Run": 4,
+    "FeaturesEnabled": false,
+    "Variant": "Baseline",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": false,
+    "FirstClickMs": 733.1398750029621,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 387.12108333129436,
+    "Run": 5,
+    "FeaturesEnabled": false,
+    "Variant": "Baseline",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": false,
+    "FirstClickMs": 750.1095833358704,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 384.5102500054054,
+    "Run": 5,
+    "FeaturesEnabled": true,
+    "Variant": "Candidate",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": false,
+    "FirstClickMs": 749.7363750007935,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 390.0092083349591,
+    "Run": 5,
+    "FeaturesEnabled": false,
+    "Variant": "Baseline",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": true,
+    "FirstClickMs": 750.0265833368758,
+    "Attempts": 4
+  },
+  {
+    "StudioVersion": "0.750.0.7502041",
+    "ConstructionMs": 390.64045833220007,
+    "Run": 5,
+    "FeaturesEnabled": true,
+    "Variant": "Candidate",
+    "Viewport": {
+      "Y": 720,
+      "X": 1280
+    },
+    "Banner": true,
+    "FirstClickMs": 750.6594166698051,
+    "Attempts": 4
+  }
+]

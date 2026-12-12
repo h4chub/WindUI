@@ -8,6 +8,6 @@ parent:WaitForChild('Candidate'):WaitForChild('Bundle')
 parent:WaitForChild('ReviewScenario')
 local runner=require(parent:WaitForChild('ReviewRunner'))
 if not game:IsLoaded() then game.Loaded:Wait() end
-task.wait(2) -- Let Studio's own startup/plugins settle equally for both variants.
+task.wait(5) -- Let Studio's own startup/plugins settle equally for both variants.
 local ok,record=pcall(runner.Benchmark,args.Variant,args.Banner,args.Run)
 remote:FireServer(ok and record or {Error=tostring(record)})

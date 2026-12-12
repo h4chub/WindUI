@@ -1,0 +1,69 @@
+{
+  "sourceCommit": "b45c9bbc95b3dd9a4a85afb3ebff931a2f810867",
+  "testedBundleCommit": "7cad766fed2444ef1403792653d77abb0bd1d1ee",
+  "baselineSource": "097f2faeb0fd8a188a5331b5519bc0934e813bfd",
+  "baselineBundle": {
+    "bytes": 1321454,
+    "sha256": "e3a1295ec73ed7ffd101c2868072c9a3be3e94be236069747b41a4de81abb772"
+  },
+  "studio": "0.750.0.7502041",
+  "window": [
+    720,
+    520
+  ],
+  "theme": "Dark",
+  "parity": {
+    "box": [
+      790,
+      583,
+      1954,
+      1423
+    ],
+    "changedPixels": 0,
+    "comparedPixels": 977760,
+    "state": "Controls, banner on, new optional features omitted"
+  },
+  "capture": {
+    "type": "Timestamped native Studio screenshot samples, encoded VFR without interpolation",
+    "frames": 149,
+    "elapsedSampleSeconds": 15.91,
+    "averageSamplingFPS": 9.30232558139535,
+    "videoSeconds": 15.96,
+    "UIIncluded": true,
+    "audio": false,
+    "crop": [
+      340,
+      422,
+      2064,
+      1162
+    ],
+    "limitations": "Recording app not approved. Sampled clip is unsuitable for full-frame-rate motion approval. Physical Escape not synthesized."
+  },
+  "candidateBundle": {
+    "bytes": 1331277,
+    "sha256": "7223d31df9b688455b87ae3f1f1fd2fb3500140686bfa68644be8edd6e1b53da"
+  },
+  "baselineBundleCommit": "6cf1d05932113c915f896a4f80019a1bd0fbb0c5",
+  "finalStartup": {
+    "sessions": 20,
+    "runsPerVariantPerBanner": 5,
+    "viewport": [
+      1280,
+      720
+    ],
+    "settleSecondsOutsideClock": 5,
+    "candidateFeatures": {
+      "SearchShortcut": true,
+      "RememberWindow": true,
+      "ReducedMotion": false
+    },
+    "bannerOffMedianMs": {
+      "baseline": 783.8451249990612,
+      "candidate": 749.7363750007935
+    },
+    "bannerOnMedianMs": {
+      "baseline": 750.0265833368758,
+      "candidate": 750.6221666699275
+    }
+  }
+}
