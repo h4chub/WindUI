@@ -35655,19 +35655,19 @@ local aa=(cloneref or clonereference or function(aa)
 return aa
 end)
 
-aa(game:GetService"UserInputService")
+local ab=aa(game:GetService"UserInputService")
 
-local ab={
+local ac={
 Margin=8,
 Padding=9,
 }
 
-local ac=a.load'j'
-local ad=ac.New
-local ae=ac.Tween
+local ad=a.load'j'
+local ae=ad.New
+local af=ad.Tween
 
-function ab.new(af,ag,ah)
-local b={
+function ac.new(ag,ah,b)
+local g={
 IconSize=18,
 Padding=14,
 Radius=22,
@@ -35677,36 +35677,36 @@ MaxHeight=380,
 Icons=a.load'ac',
 }
 
-local g=ad("TextBox",{
+local k=ae("TextBox",{
 Text="",
 PlaceholderText="Search...",
 ThemeTag={
 PlaceholderColor3="Placeholder",
 TextColor3="Text",
 },
-Size=UDim2.new(1,-((b.IconSize*2)+(b.Padding*2)),0,0),
+Size=UDim2.new(1,-((g.IconSize*2)+(g.Padding*2)),0,0),
 AutomaticSize="Y",
 ClipsDescendants=true,
 ClearTextOnFocus=false,
 BackgroundTransparency=1,
 TextXAlignment="Left",
-FontFace=Font.new(ac.Font,Enum.FontWeight.Regular),
+FontFace=Font.new(ad.Font,Enum.FontWeight.Regular),
 TextSize=18,
 })
 
-local k=ac.Icon"x"
-local m=ad("ImageLabel",{
-Image=k and k[1],
-ImageRectSize=k and k[2]and k[2].ImageRectSize,
-ImageRectOffset=k and k[2]and k[2].ImageRectPosition,
+local m=ad.Icon"x"
+local n=ae("ImageLabel",{
+Image=m and m[1],
+ImageRectSize=m and m[2]and m[2].ImageRectSize,
+ImageRectOffset=m and m[2]and m[2].ImageRectPosition,
 BackgroundTransparency=1,
 ThemeTag={
 ImageColor3="Icon",
 },
 ImageTransparency=0.1,
-Size=UDim2.new(0,b.IconSize,0,b.IconSize),
+Size=UDim2.new(0,g.IconSize,0,g.IconSize),
 },{
-ad("TextButton",{
+ae("TextButton",{
 Size=UDim2.new(1,8,1,8),
 BackgroundTransparency=1,
 Active=true,
@@ -35717,7 +35717,7 @@ Text="",
 }),
 })
 
-local n=ad("ScrollingFrame",{
+local o=ae("ScrollingFrame",{
 Size=UDim2.new(1,0,0,0),
 AutomaticCanvasSize="Y",
 ScrollingDirection="Y",
@@ -35727,27 +35727,27 @@ CanvasSize=UDim2.new(0,0,0,0),
 BackgroundTransparency=1,
 Visible=false,
 },{
-ad("UIListLayout",{
+ae("UIListLayout",{
 Padding=UDim.new(0,0),
 FillDirection="Vertical",
 }),
-ad("UIPadding",{
-PaddingTop=UDim.new(0,b.Padding),
-PaddingLeft=UDim.new(0,b.Padding),
-PaddingRight=UDim.new(0,b.Padding),
-PaddingBottom=UDim.new(0,b.Padding),
+ae("UIPadding",{
+PaddingTop=UDim.new(0,g.Padding),
+PaddingLeft=UDim.new(0,g.Padding),
+PaddingRight=UDim.new(0,g.Padding),
+PaddingBottom=UDim.new(0,g.Padding),
 }),
 })
 
-local o=ac.Icon"search"
-local p=ac.NewRoundFrame(b.Radius,"Squircle",{
+local p=ad.Icon"search"
+local q=ad.NewRoundFrame(g.Radius,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 ThemeTag={
 ImageColor3="WindowSearchBarBackground",
 },
 ImageTransparency=0,
 },{
-ac.NewRoundFrame(b.Radius,"Squircle",{
+ad.NewRoundFrame(g.Radius,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 BackgroundTransparency=1,
 
@@ -35758,7 +35758,7 @@ ImageColor3="White",
 ImageTransparency=1,
 Name="Frame",
 },{
-ad("Frame",{
+ae("Frame",{
 Size=UDim2.new(1,0,0,46),
 BackgroundTransparency=1,
 },{
@@ -35770,41 +35770,41 @@ BackgroundTransparency=1,
 
 
 
-ad("Frame",{
+ae("Frame",{
 Size=UDim2.new(1,0,1,0),
 BackgroundTransparency=1,
 },{
-ad("ImageLabel",{
-Image=o and o[1],
-ImageRectSize=o and o[2]and o[2].ImageRectSize,
-ImageRectOffset=o and o[2]and o[2].ImageRectPosition,
+ae("ImageLabel",{
+Image=p and p[1],
+ImageRectSize=p and p[2]and p[2].ImageRectSize,
+ImageRectOffset=p and p[2]and p[2].ImageRectPosition,
 BackgroundTransparency=1,
 ThemeTag={
 ImageColor3="Icon",
 },
 ImageTransparency=0.1,
-Size=UDim2.new(0,b.IconSize,0,b.IconSize),
+Size=UDim2.new(0,g.IconSize,0,g.IconSize),
 }),
-g,
-m,
-ad("UIListLayout",{
-Padding=UDim.new(0,b.Padding),
+k,
+n,
+ae("UIListLayout",{
+Padding=UDim.new(0,g.Padding),
 FillDirection="Horizontal",
 VerticalAlignment="Center",
 }),
-ad("UIPadding",{
-PaddingLeft=UDim.new(0,b.Padding),
-PaddingRight=UDim.new(0,b.Padding),
+ae("UIPadding",{
+PaddingLeft=UDim.new(0,g.Padding),
+PaddingRight=UDim.new(0,g.Padding),
 }),
 }),
 }),
-ad("Frame",{
+ae("Frame",{
 BackgroundTransparency=1,
 AutomaticSize="Y",
 Size=UDim2.new(1,0,0,0),
 Name="Results",
 },{
-ad("Frame",{
+ae("Frame",{
 Size=UDim2.new(1,0,0,1),
 ThemeTag={
 BackgroundColor3="Outline",
@@ -35812,22 +35812,22 @@ BackgroundColor3="Outline",
 BackgroundTransparency=0.9,
 Visible=false,
 }),
-n,
-ad("UISizeConstraint",{
-MaxSize=Vector2.new(b.Width,b.MaxHeight),
+o,
+ae("UISizeConstraint",{
+MaxSize=Vector2.new(g.Width,g.MaxHeight),
 }),
 }),
-ad("UIListLayout",{
+ae("UIListLayout",{
 Padding=UDim.new(0,0),
 FillDirection="Vertical",
 }),
 }),
 })
 
-local q=ad("Frame",{
-Size=UDim2.new(0,b.Width,0,0),
+local r=ae("Frame",{
+Size=UDim2.new(0,g.Width,0,0),
 AutomaticSize="Y",
-Parent=ag,
+Parent=ah,
 BackgroundTransparency=1,
 Position=UDim2.new(0.5,0,0.5,0),
 AnchorPoint=Vector2.new(0.5,0.5),
@@ -35835,10 +35835,10 @@ Visible=false,
 
 ZIndex=99999999,
 },{
-ad("UIScale",{
+ae("UIScale",{
 Scale=0.9,
 }),
-p,
+q,
 
 
 
@@ -35856,15 +35856,15 @@ p,
 
 })
 
-local function CreateSearchTab(r,s,t,u,v,w)
-local x=ac.Icon(t)
-local y=ad("TextButton",{
+local function CreateSearchTab(s,t,u,v,w,x)
+local y=ad.Icon(u)
+local z=ae("TextButton",{
 Size=UDim2.new(1,0,0,0),
 AutomaticSize="Y",
 BackgroundTransparency=1,
-Parent=u or nil,
+Parent=v or nil,
 },{
-ac.NewRoundFrame(b.Radius-11,"Squircle",{
+ad.NewRoundFrame(g.Radius-11,"Squircle",{
 Size=UDim2.new(1,0,0,0),
 Position=UDim2.new(0.5,0,0.5,0),
 AnchorPoint=Vector2.new(0.5,0.5),
@@ -35875,7 +35875,7 @@ ImageColor3="Text",
 ImageTransparency=1,
 Name="Main",
 },{
-ac.NewRoundFrame(b.Radius-11,"Glass-1",{
+ad.NewRoundFrame(g.Radius-11,"Glass-1",{
 Size=UDim2.new(1,0,1,0),
 Position=UDim2.new(0.5,0,0.5,0),
 AnchorPoint=Vector2.new(0.5,0.5),
@@ -35893,44 +35893,44 @@ Name="Outline",
 
 
 
-ad("UIPadding",{
-PaddingTop=UDim.new(0,b.Padding-2),
-PaddingLeft=UDim.new(0,b.Padding),
-PaddingRight=UDim.new(0,b.Padding),
-PaddingBottom=UDim.new(0,b.Padding-2),
+ae("UIPadding",{
+PaddingTop=UDim.new(0,g.Padding-2),
+PaddingLeft=UDim.new(0,g.Padding),
+PaddingRight=UDim.new(0,g.Padding),
+PaddingBottom=UDim.new(0,g.Padding-2),
 }),
-ad("ImageLabel",{
-Image=x and x[1],
-ImageRectSize=x and x[2]and x[2].ImageRectSize,
-ImageRectOffset=x and x[2]and x[2].ImageRectPosition,
+ae("ImageLabel",{
+Image=y and y[1],
+ImageRectSize=y and y[2]and y[2].ImageRectSize,
+ImageRectOffset=y and y[2]and y[2].ImageRectPosition,
 BackgroundTransparency=1,
 ThemeTag={
 ImageColor3="Icon",
 },
 ImageTransparency=0.1,
-Size=UDim2.new(0,b.IconSize,0,b.IconSize),
+Size=UDim2.new(0,g.IconSize,0,g.IconSize),
 }),
-ad("Frame",{
-Size=UDim2.new(1,-b.IconSize-b.Padding,0,0),
+ae("Frame",{
+Size=UDim2.new(1,-g.IconSize-g.Padding,0,0),
 BackgroundTransparency=1,
 },{
-ad("TextLabel",{
-Text=r,
+ae("TextLabel",{
+Text=s,
 ThemeTag={
 TextColor3="Text",
 },
 TextSize=17,
 BackgroundTransparency=1,
 TextXAlignment="Left",
-FontFace=Font.new(ac.Font,Enum.FontWeight.Medium),
+FontFace=Font.new(ad.Font,Enum.FontWeight.Medium),
 Size=UDim2.new(1,0,0,0),
 TextTruncate="AtEnd",
 AutomaticSize="Y",
 Name="Title",
 }),
-ad("TextLabel",{
-Text=s or"",
-Visible=s and true or false,
+ae("TextLabel",{
+Text=t or"",
+Visible=t and true or false,
 ThemeTag={
 TextColor3="Text",
 },
@@ -35938,32 +35938,32 @@ TextSize=15,
 TextTransparency=0.3,
 BackgroundTransparency=1,
 TextXAlignment="Left",
-FontFace=Font.new(ac.Font,Enum.FontWeight.Medium),
+FontFace=Font.new(ad.Font,Enum.FontWeight.Medium),
 Size=UDim2.new(1,0,0,0),
 TextTruncate="AtEnd",
 AutomaticSize="Y",
 Name="Desc",
 })or nil,
-ad("UIListLayout",{
+ae("UIListLayout",{
 Padding=UDim.new(0,6),
 FillDirection="Vertical",
 }),
 }),
-ad("UIListLayout",{
-Padding=UDim.new(0,b.Padding),
+ae("UIListLayout",{
+Padding=UDim.new(0,g.Padding),
 FillDirection="Horizontal",
 }),
 }),
 },true),
-ad("Frame",{
+ae("Frame",{
 Name="ParentContainer",
-Size=UDim2.new(1,-b.Padding,0,0),
+Size=UDim2.new(1,-g.Padding,0,0),
 AutomaticSize="Y",
 BackgroundTransparency=1,
-Visible=v,
+Visible=w,
 
 },{
-ac.NewRoundFrame(99,"Squircle",{
+ad.NewRoundFrame(99,"Squircle",{
 Size=UDim2.new(0,2,1,0),
 BackgroundTransparency=1,
 ThemeTag={
@@ -35971,18 +35971,18 @@ ImageColor3="Text",
 },
 ImageTransparency=0.9,
 }),
-ad("Frame",{
-Size=UDim2.new(1,-b.Padding-2,0,0),
-Position=UDim2.new(0,b.Padding+2,0,0),
+ae("Frame",{
+Size=UDim2.new(1,-g.Padding-2,0,0),
+Position=UDim2.new(0,g.Padding+2,0,0),
 BackgroundTransparency=1,
 },{
-ad("UIListLayout",{
+ae("UIListLayout",{
 Padding=UDim.new(0,0),
 FillDirection="Vertical",
 }),
 }),
 }),
-ad("UIListLayout",{
+ae("UIListLayout",{
 Padding=UDim.new(0,0),
 FillDirection="Vertical",
 HorizontalAlignment="Right",
@@ -35991,97 +35991,97 @@ HorizontalAlignment="Right",
 
 
 
-y.Main.Size=UDim2.new(
+z.Main.Size=UDim2.new(
 1,
 0,
 0,
-y.Main.Outline.Frame.Desc.Visible
-and(((b.Padding-2)*2)+y.Main.Outline.Frame.Title.TextBounds.Y+6+y.Main.Outline.Frame.Desc.TextBounds.Y)
-or(((b.Padding-2)*2)+y.Main.Outline.Frame.Title.TextBounds.Y)
+z.Main.Outline.Frame.Desc.Visible
+and(((g.Padding-2)*2)+z.Main.Outline.Frame.Title.TextBounds.Y+6+z.Main.Outline.Frame.Desc.TextBounds.Y)
+or(((g.Padding-2)*2)+z.Main.Outline.Frame.Title.TextBounds.Y)
 )
 
-ac.AddSignal(y.Main.MouseEnter,function()
-ae(y.Main,0.04,{ImageTransparency=0.95}):Play()
+ad.AddSignal(z.Main.MouseEnter,function()
+af(z.Main,0.04,{ImageTransparency=0.95}):Play()
 
 end)
-ac.AddSignal(y.Main.InputEnded,function()
-ae(y.Main,0.08,{ImageTransparency=1}):Play()
+ad.AddSignal(z.Main.InputEnded,function()
+af(z.Main,0.08,{ImageTransparency=1}):Play()
 
 end)
-ac.AddSignal(y.Main.MouseButton1Click,function()
-if w then
-w()
+ad.AddSignal(z.Main.MouseButton1Click,function()
+if x then
+x()
 end
 end)
 
-return y
+return z
 end
 
-local function ContainsText(r,s)
+local function ContainsText(s,t)
+if not t or t==""then
+return false
+end
+
 if not s or s==""then
 return false
 end
 
-if not r or r==""then
-return false
-end
-
-local t=string.lower(r)
 local u=string.lower(s)
+local v=string.lower(t)
 
-return string.find(t,u,1,true)~=nil
+return string.find(u,v,1,true)~=nil
 end
 
-local function Search(r)
-if not r or r==""then
+local function Search(s)
+if not s or s==""then
 return{}
 end
 
-local s={}
-for t,u in next,af.Tabs do
-local v=ContainsText(u.Title or"",r)
-local w={}
+local t={}
+for u,v in next,ag.Tabs do
+local w=ContainsText(v.Title or"",s)
+local x={}
 
-for x,y in next,u.Elements do
-if y.__type~="Section"then
-local z=ContainsText(y.Title or"",r)
-local A=ContainsText(y.Desc or"",r)
+for y,z in next,v.Elements do
+if z.__type~="Section"then
+local A=ContainsText(z.Title or"",s)
+local B=ContainsText(z.Desc or"",s)
 
-if z or A then
-w[x]={
-Title=y.Title,
-Desc=y.Desc,
-Original=y,
-__type=y.__type,
-Index=x,
+if A or B then
+x[y]={
+Title=z.Title,
+Desc=z.Desc,
+Original=z,
+__type=z.__type,
+Index=y,
 }
 end
 end
 end
 
-if v or next(w)~=nil then
-s[t]={
-Tab=u,
-Title=u.Title,
-Icon=u.Icon,
-Elements=w,
+if w or next(x)~=nil then
+t[u]={
+Tab=v,
+Title=v.Title,
+Icon=v.Icon,
+Elements=x,
 }
 end
 end
-return s
+return t
 end
 
-ac.AddSignal(n.UIListLayout:GetPropertyChangedSignal"AbsoluteContentSize",function()
+ad.AddSignal(o.UIListLayout:GetPropertyChangedSignal"AbsoluteContentSize",function()
 
-ae(n,0.06,{
+af(o,0.06,{
 Size=UDim2.new(
 1,
 0,
 0,
 math.clamp(
-n.UIListLayout.AbsoluteContentSize.Y+(b.Padding*2),
+o.UIListLayout.AbsoluteContentSize.Y+(g.Padding*2),
 0,
-b.MaxHeight
+g.MaxHeight
 )
 ),
 },Enum.EasingStyle.Quint,Enum.EasingDirection.InOut):Play()
@@ -36093,84 +36093,85 @@ b.MaxHeight
 
 end)
 
-function b.Open(r)
+function g.Open(s)
 task.spawn(function()
-p.Frame.Visible=true
-q.Visible=true
-ae(q.UIScale,0.12,{Scale=1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+q.Frame.Visible=true
+r.Visible=true
+af(r.UIScale,0.12,{Scale=1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
 end)
 end
 
-function b.Close(r,s)
-if r.Keyboard then
-if r.Closing then return end
-r.Closing=true
-game:GetService'ContextActionService':UnbindAction(r.Keyboard.Action)
-r.Keyboard.Connection:Disconnect()
-g:ReleaseFocus()
+function g.Close(s,t)
+if s.Keyboard then
+if s.Closing then return end
+s.Closing=true
+game:GetService'ContextActionService':UnbindAction(s.Keyboard.Action)
+s.Keyboard.Connection:Disconnect()
+s.Keyboard.Escape:Disconnect()
+k:ReleaseFocus()
 end
 task.spawn(function()
-ah()
-p.Frame.Visible=false
-ae(q.UIScale,0.12,{Scale=1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+b()
+q.Frame.Visible=false
+af(r.UIScale,0.12,{Scale=1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
 
-task.wait(ac.MotionDuration(0.12))
-q.Visible=false
-if s then
-q:Destroy()
+task.wait(ad.MotionDuration(0.12))
+r.Visible=false
+if t then
+r:Destroy()
 end
 end)
 end
 
-ac.AddSignal(m.TextButton.MouseButton1Click,function()
-b:Close(true)
+ad.AddSignal(n.TextButton.MouseButton1Click,function()
+g:Close(true)
 end)
 
-b:Open()
+g:Open()
 
-function b.Search(r,s)
-s=s or""
-r.TopMatch=nil
+function g.Search(s,t)
+t=t or""
+s.TopMatch=nil
 
-local t=Search(s)
+local u=Search(t)
 
-n.Visible=true
-p.Frame.Results.Frame.Visible=true
-for u,v in next,n:GetChildren()do
-if v.ClassName~="UIListLayout"and v.ClassName~="UIPadding"then
-v:Destroy()
+o.Visible=true
+q.Frame.Results.Frame.Visible=true
+for v,w in next,o:GetChildren()do
+if w.ClassName~="UIListLayout"and w.ClassName~="UIPadding"then
+w:Destroy()
 end
 end
 
-if t and next(t)~=nil then
-for u,v in next,t do
-local w=b.Icons.Tab
-local x=CreateSearchTab(v.Title,nil,w,n,true,function()
-b:Close()
-af:SelectTab(u)
+if u and next(u)~=nil then
+for v,w in next,u do
+local x=g.Icons.Tab
+local y=CreateSearchTab(w.Title,nil,x,o,true,function()
+g:Close()
+ag:SelectTab(v)
 end)
-local y=r.TopMatch==nil
-if y then r.TopMatch={Tab=u}end
-if v.Elements and next(v.Elements)~=nil then
-for z,A in next,v.Elements do
-if y then
-r.TopMatch={Tab=u,Element=z}
-y=false
+local z=s.TopMatch==nil
+if z then s.TopMatch={Tab=v}end
+if w.Elements and next(w.Elements)~=nil then
+for A,B in next,w.Elements do
+if z then
+s.TopMatch={Tab=v,Element=A}
+z=false
 end
-local B=b.Icons[A.__type]
+local C=g.Icons[B.__type]
 CreateSearchTab(
-A.Title,
-A.Desc,
-B,
-x:FindFirstChild"ParentContainer"and x.ParentContainer.Frame
+B.Title,
+B.Desc,
+C,
+y:FindFirstChild"ParentContainer"and y.ParentContainer.Frame
 or nil,
 false,
 function()
-b:Close()
-af:SelectTab(u)
-if v.Tab.ScrollToTheElement then
+g:Close()
+ag:SelectTab(v)
+if w.Tab.ScrollToTheElement then
 
-v.Tab:ScrollToTheElement(A.Index)
+w.Tab:ScrollToTheElement(B.Index)
 end
 
 end
@@ -36179,8 +36180,8 @@ end
 end
 end
 end
-elseif s~=""then
-ad("TextLabel",{
+elseif t~=""then
+ae("TextLabel",{
 Size=UDim2.new(1,0,0,70),
 Text="No results found",
 TextSize=16,
@@ -36189,52 +36190,60 @@ TextColor3="Text",
 },
 TextTransparency=0.2,
 BackgroundTransparency=1,
-FontFace=Font.new(ac.Font,Enum.FontWeight.Medium),
-Parent=n,
+FontFace=Font.new(ad.Font,Enum.FontWeight.Medium),
+Parent=o,
 Name="NotFound",
 })
 else
-n.Visible=false
-p.Frame.Results.Frame.Visible=false
+o.Visible=false
+q.Frame.Results.Frame.Visible=false
 end
 end
 
-ac.AddSignal(g:GetPropertyChangedSignal"Text",function()
-b:Search(g.Text)
+ad.AddSignal(k:GetPropertyChangedSignal"Text",function()
+g:Search(k.Text)
 end)
 
 
-b.TextBox=g
-b.Container=q
-function b.EnableKeyboard(r,s)
-if r.Keyboard then return r end
-local t='WindUISearchEscape_'..game:GetService'HttpService':GenerateGUID(false)
-r.Keyboard={Action=t}
-r.Keyboard.Connection=g.FocusLost:Connect(function(u)
-if u and not r.Closing then
-if r.TopMatch then s.Select(r.TopMatch)end
-task.defer(function()if not r.Closing and g.Parent then g:CaptureFocus()end end)
+g.TextBox=k
+g.Container=r
+function g.EnableKeyboard(s,t)
+if s.Keyboard then return s end
+local u='WindUISearchEscape_'..game:GetService'HttpService':GenerateGUID(false)
+s.Keyboard={Action=u}
+s.Keyboard.Connection=k.FocusLost:Connect(function(v)
+if v and not s.Closing then
+if s.TopMatch then t.Select(s.TopMatch)end
+task.defer(function()if not s.Closing and k.Parent then k:CaptureFocus()end end)
 end
 end)
-function r.CancelKeyboard(u)
-if u.Closing then return end
-u:Close(true)
-s.Cancel()
+function s.CancelKeyboard(v)
+if v.Closing then return end
+v:Close(true)
+t.Cancel()
 end
-game:GetService'ContextActionService':BindActionAtPriority(t,function(u,v)
-if v==Enum.UserInputState.Begin then
-r:CancelKeyboard()
+s.Keyboard.Escape=ab.InputBegan:Connect(function(v)
+local w=ab:GetFocusedTextBox()
+if v.KeyCode==Enum.KeyCode.Escape and(not w or w==k)then
+s:CancelKeyboard()
+end
+end)
+game:GetService'ContextActionService':BindActionAtPriority(u,function(v,w)
+local x=ab:GetFocusedTextBox()
+if x and x~=k then return Enum.ContextActionResult.Pass end
+if w==Enum.UserInputState.Begin then
+s:CancelKeyboard()
 end
 return Enum.ContextActionResult.Sink
 end,false,3000,Enum.KeyCode.Escape)
-task.defer(function()if not r.Closing and g.Parent then g:CaptureFocus()end end)
-return r
+task.defer(function()if not s.Closing and k.Parent then k:CaptureFocus()end end)
+return s
 end
 
-return b
+return g
 end
 
-return ab end function a.ae()
+return ac end function a.ae()
 
 
 local aa=a.load'j'
