@@ -36244,389 +36244,387 @@ return g
 end
 
 return ac end function a.ae()
--- Optional content in the former sidebar search slot. No surrounding styles change.
-local Creator=a.load('j')
-local Banner={}
 
-local function contentId(value)
- if type(value)=='number' then
-  assert(value>0 and value<math.huge and value%1==0,'Banner.Image ID must be a positive integer')
-  return 'rbxassetid://'..string.format('%.0f',value)
- end
- assert(type(value)=='string','Banner.Image must be an image source or numeric asset ID')
- if value:match('^%d+$') then return 'rbxassetid://'..value end
- local asset=value:match('^https?://www%.roblox%.com/asset/%?id=(%d+)$')
-  or value:match('^https?://www%.roblox%.com/asset%?id=(%d+)$')
- if asset then return 'rbxassetid://'..asset end
- assert(value=='' or value:match('^rbxassetid://%d+$') or value:match('^rbxasset://.+')
-  or value:match('^rbxgameasset://.+') or value:match('^rbxthumb://.+'),
-  'Unsupported banner source; use a Roblox content ID or configure ResolveImage')
- return value
+
+
+local aa=a.load'j'
+local ab=game:GetService'UserInputService'
+local ac=game:GetService'GuiService'
+local ad=game:GetService'ContextActionService'
+local ae={}
+
+local function escape(af)
+return(af:gsub('&','&amp;'):gsub('<','&lt;'):gsub('>','&gt;'):gsub('"','&quot;'):gsub("'",'&apos;'))
+end
+function ae.Validate(af)
+if type(af)~='table'then return nil,'Banner.Links must be an array'end
+local ag=0
+for ah in pairs(af)do
+if type(ah)~='number'or ah%1~=0 or ah<1 or ah>#af then return nil,'Banner.Links must be a dense array'end
+ag+=1
+end
+if ag~=#af or ag>8 then return nil,'Banner.Links supports up to eight destinations'end
+local ah={}
+for b,g in ipairs(af)do
+if type(g)~='table'or type(g.Label)~='string'or not g.Label:match'%S'or#g.Label>48
+or g.Label:find'[%c]'then return nil,'Each banner link needs a plain label of 1 to 48 characters'end
+local k=g.Url
+if type(k)~='string'or#k>2048 or k:find'[%c%s\\]'then return nil,'Invalid HTTPS destination'end
+local m,n=k:match'^[Hh][Tt][Tt][Pp][Ss]://([^/?#]+)(.*)$'
+if not m or m:find'[@%%]'then return nil,'Only HTTPS destinations without credentials are supported'end
+local o,p=m:match'^([^:]+):(%d+)$'
+o=o or m
+if o:find':'or#o>253 or not o:find'%.'or o:find'%.%.'
+or o:find'[^%w%.%-]'or o:sub(1,1)=='.'or o:sub(-1)=='.'then return nil,'Invalid HTTPS host'end
+for q in o:gmatch'[^.]+'do
+if#q>63 or q:sub(1,1)=='-'or q:sub(-1)=='-'then return nil,'Invalid HTTPS host label'end
+end
+if o:match'^[%d%.]+$'then
+local q=0
+for r in o:gmatch'[^.]+'do
+q+=1
+if tonumber(r)>255 or(#r>1 and r:sub(1,1)=='0')then return nil,'Invalid canonical IPv4 host'end
+end
+if q~=4 then return nil,'Invalid canonical IPv4 host'end
+elseif o:match'%.(%d+)$'then return nil,'Invalid numeric top-level host'end
+if p and(tonumber(p)<1 or tonumber(p)>65535)then return nil,'Invalid HTTPS port'end
+local q=1
+while true do
+local r=n:find('%',q,true)
+if not r then break end
+if not n:sub(r+1,r+2):match'^%x%x$'then return nil,'Invalid URL escape'end
+q=r+3
+end
+table.insert(ah,table.freeze{Label=g.Label,Url=k,Host=o:lower()..(p and':'..p or'')})
+end
+return table.freeze(ah)
 end
 
-function Banner.Mount(window,config)
- local options={Enabled=false,Title='',Image='',Height=80,ImageOnly=false,ScaleType='Fit'}
- local list=window.UIElements.SideBar
- local content=window.UIElements.SideBarContainer.Content
- local originalListSize,originalContentSize=list.Size,content.Size
- local frame,image,label
- local revision=0
- local pending
- local linksController
- local function cancelLoad()
-  revision+=1
-  if pending then pcall(task.cancel,pending);pending=nil end
- end
- local function ensureFrame()
-  if frame then return end
-  local padding=window.UIPadding/2
-  frame=Creator.NewRoundFrame(window.UICorner-padding,'Squircle',{
-   Name='SidebarBanner',Parent=window.UIElements.SideBarContainer,
-   Position=UDim2.fromOffset(padding,0),
-   Size=UDim2.new(1,-padding,0,options.Height),ClipsDescendants=true,
-   ThemeTag={ImageColor3='WindowSearchBarBackground'},ImageTransparency=0,
-  })
-  image=Creator.New('ImageLabel',{Name='BannerImage',Parent=frame,
-   Size=UDim2.fromScale(1,1),ScaleType=Enum.ScaleType.Fit,BackgroundTransparency=1,Visible=false},
-   {Creator.New('UICorner',{CornerRadius=UDim.new(0,window.UICorner-padding)})})
-  label=Creator.New('TextLabel',{Name='BannerTitle',Parent=frame,
-   Position=UDim2.fromOffset(padding,0),Size=UDim2.new(1,-padding*2,1,0),
-   BackgroundTransparency=1,Text='',TextSize=18,
-   TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,
-   FontFace=Font.new(Creator.Font,Enum.FontWeight.SemiBold),ThemeTag={TextColor3='Text'}})
-  window.UIElements.Banner=frame
-  frame.Destroying:Connect(cancelLoad)
- end
- function window:SetBanner(changes)
-  local nextOptions=table.clone(options)
-  if type(changes)=='boolean' then nextOptions.Enabled=changes
-  else
-   assert(type(changes)=='table','Banner expects a table or boolean')
-   for key,value in pairs(changes) do nextOptions[key]=value end
-  end
-  assert(type(nextOptions.Enabled)=='boolean','Banner.Enabled must be boolean')
-  assert(type(nextOptions.Title)=='string','Banner.Title must be a string')
-  assert(type(nextOptions.ImageOnly)=='boolean','Banner.ImageOnly must be boolean')
-  assert(nextOptions.ScaleType=='Fit' or nextOptions.ScaleType=='Crop','Banner.ScaleType must be Fit or Crop (never Stretch)')
-  assert(type(nextOptions.Height)=='number' and nextOptions.Height==nextOptions.Height and nextOptions.Height>=24 and nextOptions.Height<=240,'Banner.Height must be 24 to 240 pixels')
-  if nextOptions.ResolveImage==false then nextOptions.ResolveImage=nil end
-  assert(nextOptions.ResolveImage==nil or type(nextOptions.ResolveImage)=='function','Banner.ResolveImage must be a function or false')
-  if nextOptions.OnLinkConfirmed~=nil and type(nextOptions.OnLinkConfirmed)~='function' then return nil,'Banner.OnLinkConfirmed must be a trusted host callback' end
-  if nextOptions.Links~=nil then
-   local validated,reason=a.load('HussBannerLinks').Validate(nextOptions.Links)
-   if not validated then window.BannerLinkError=reason;return nil,reason end
-   nextOptions.Links=validated
-  end
-  local source=nextOptions.Image
-  assert(type(source)=='string' or type(source)=='number','Banner.Image must be a string or number')
-  -- Native IDs validate synchronously; caller-supplied resolvers may yield off the startup path.
-  local id=not nextOptions.ResolveImage and contentId(source) or nil
-  cancelLoad()
-  options=nextOptions;self.BannerConfig=table.clone(options)
-  if options.Enabled then
-   ensureFrame();frame.Visible=true;frame.Size=UDim2.new(1,-window.UIPadding/2,0,options.Height)
-   if options.Links and #options.Links>0 then
-    linksController=linksController or a.load('HussBannerLinks').Mount(window,frame)
-    linksController:Set(options.Links,options.OnLinkConfirmed)
-   elseif linksController then linksController:Set({},nil) end
-   frame.ImageTransparency=options.ImageOnly and 1 or 0
-   label.Text=options.Title;label.Visible=not options.ImageOnly and options.Title~=''
-   image.Image='';image.Visible=false;image.ScaleType=Enum.ScaleType[options.ScaleType]
-   local reserved=options.Height+6
-   list.Size=originalListSize-UDim2.fromOffset(0,reserved)
-   content.Size=originalContentSize-UDim2.fromOffset(0,reserved)
-   window.BannerLoadStatus=source=='' and 'Idle' or 'Loading'
-   if source~='' then
-    if id then
-     -- Assigning a native content ID starts Roblox's asynchronous image fetch.
-     -- No preload/yield is needed, and no deferred layout work is added.
-     image.Image=id;image.Visible=id~='';window.BannerLoadStatus='Assigned'
-    else
-    local token=revision
-    local resolver=options.ResolveImage
-    pending=task.defer(function()
-     local ok,value=pcall(function() return id or contentId(resolver(source)) end)
-     if token~=revision or not frame.Parent or window.Destroyed then return end
-     pending=nil
-     if ok then image.Image=value;image.Visible=value~='';window.BannerLoadStatus='Assigned'
-     else window.BannerLoadStatus='Failed' end
-    end)
-    end
-   end
-  else
-   if linksController then linksController:Set({},nil) end
-   window.BannerLoadStatus='Idle'
-   if frame then frame.Visible=false end
-   list.Size=originalListSize;content.Size=originalContentSize
-  end
-  return self
- end
- if config==true then window:SetBanner(true)
- elseif type(config)=='table' then
-  local initial=table.clone(config);if initial.Enabled==nil then initial.Enabled=true end
-  window:SetBanner(initial)
- else window.BannerConfig=table.clone(options) end
+function ae.Mount(af,ag)
+local ah={Items={},Disposed=false}
+local b,g,k,m,n,o,p
+local q='WindUIBannerLinks:'..game:GetService'HttpService':GenerateGUID(false)
+local function focusBanner()
+if not ah.Disposed and b and b.Parent and b.Visible and not af.Closed and not af.Destroyed then
+ac.SelectedObject=b
 end
-return Banner
-
-end function a.HussBannerLinks()
--- Optional banner destinations from trusted project configuration only.
--- No browser, HTTP, purchase, clipboard or executor action is implemented here.
-local Creator=a.load('j')
-local Input=game:GetService('UserInputService')
-local Gui=game:GetService('GuiService')
-local Actions=game:GetService('ContextActionService')
-local Links={}
-
-local function escape(value)
- return (value:gsub('&','&amp;'):gsub('<','&lt;'):gsub('>','&gt;'):gsub('"','&quot;'):gsub("'",'&apos;'))
 end
-function Links.Validate(values)
- if type(values)~='table' then return nil,'Banner.Links must be an array' end
- local count=0
- for key in pairs(values) do
-  if type(key)~='number' or key%1~=0 or key<1 or key>#values then return nil,'Banner.Links must be a dense array' end
-  count+=1
- end
- if count~=#values or count>8 then return nil,'Banner.Links supports up to eight destinations' end
- local result={}
- for _,value in ipairs(values) do
-  if type(value)~='table' or type(value.Label)~='string' or not value.Label:match('%S') or #value.Label>48
-   or value.Label:find('[%c]') then return nil,'Each banner link needs a plain label of 1 to 48 characters' end
-  local url=value.Url
-  if type(url)~='string' or #url>2048 or url:find('[%c%s\\]') then return nil,'Invalid HTTPS destination' end
-  local authority,tail=url:match('^[Hh][Tt][Tt][Pp][Ss]://([^/?#]+)(.*)$')
-  if not authority or authority:find('[@%%]') then return nil,'Only HTTPS destinations without credentials are supported' end
-  local host,port=authority:match('^([^:]+):(%d+)$')
-  host=host or authority
-  if host:find(':') or #host>253 or not host:find('%.') or host:find('%.%.')
-   or host:find('[^%w%.%-]') or host:sub(1,1)=='.' or host:sub(-1)=='.' then return nil,'Invalid HTTPS host' end
-  for label in host:gmatch('[^.]+') do
-   if #label>63 or label:sub(1,1)=='-' or label:sub(-1)=='-' then return nil,'Invalid HTTPS host label' end
-  end
-  if host:match('^[%d%.]+$') then
-   local octets=0
-   for part in host:gmatch('[^.]+') do
-    octets+=1
-    if tonumber(part)>255 or (#part>1 and part:sub(1,1)=='0') then return nil,'Invalid canonical IPv4 host' end
-   end
-   if octets~=4 then return nil,'Invalid canonical IPv4 host' end
-  elseif host:match('%.(%d+)$') then return nil,'Invalid numeric top-level host' end
-  if port and (tonumber(port)<1 or tonumber(port)>65535) then return nil,'Invalid HTTPS port' end
-  local cursor=1
-  while true do
-   local at=tail:find('%',cursor,true)
-   if not at then break end
-   if not tail:sub(at+1,at+2):match('^%x%x$') then return nil,'Invalid URL escape' end
-   cursor=at+3
-  end
-  table.insert(result,table.freeze({Label=value.Label,Url=url,Host=host:lower()..(port and ':'..port or '')}))
- end
- return table.freeze(result)
+local function closeModal(r,s)
+local t=n
+if not t then return end
+t.Cancelled=r==true
+t.Restore=s~=false
+t.Dialog:Close()
+end
+local function installModal(r,s)
+local t={Dialog=r,Kind=s,Buttons={},Actions={},Restore=true,Cancelled=false}
+n=t;af.BannerLinkModal=t
+local u=r.Close
+function r.Close(v)
+if t.Closed then return function()end end
+t.Closed=true
+if n==t then
+n=nil;af.BannerLinkModal=nil
+ad:UnbindAction(q)
+if o then o:Disconnect();o=nil end
+end
+u(v)
+if t.AwaitCoreMenu or ac.MenuIsOpen then
+if p then p:Disconnect()end
+local w
+w=ac.MenuClosed:Connect(function()
+w:Disconnect()
+if p==w then p=nil;focusBanner()end
+end)
+p=w
+end
+if t.Restore then focusBanner()end
+return function()end
+end
+local v
+local function select(w)
+local x=t.Buttons[w]
+if not x then return end
+if not r.UIElements.Main.Visible then v=w;return end
+v=nil
+ac.SelectedObject=x
+if t.List and x:IsDescendantOf(t.List)then
+local y=t.List
+local z=af:GetUIScale()
+local A=x.AbsolutePosition.Y-y.AbsolutePosition.Y
+if A<0 then y.CanvasPosition+=Vector2.new(0,A/z)
+elseif A+x.AbsoluteSize.Y>y.AbsoluteSize.Y then
+y.CanvasPosition+=Vector2.new(0,(A+x.AbsoluteSize.Y-y.AbsoluteSize.Y)/z)
+end
+end
+end
+ad:BindActionAtPriority(q,function(w,x,y)
+if n~=t then return Enum.ContextActionResult.Pass end
+if x~=Enum.UserInputState.Begin then return Enum.ContextActionResult.Sink end
+local z=y.KeyCode
+if z==Enum.KeyCode.Escape or z==Enum.KeyCode.ButtonB then
+t.AwaitCoreMenu=z==Enum.KeyCode.Escape;closeModal(true)
+elseif z==Enum.KeyCode.Return or z==Enum.KeyCode.Space or z==Enum.KeyCode.ButtonA then
+local A=t.Actions[ac.SelectedObject]
+if A then A()end
+else
+local A=table.find(t.Buttons,ac.SelectedObject)or 1
+local B=z==Enum.KeyCode.Up or z==Enum.KeyCode.Left
+or(z==Enum.KeyCode.Tab and(ab:IsKeyDown(Enum.KeyCode.LeftShift)or ab:IsKeyDown(Enum.KeyCode.RightShift)))
+select((A-1+(B and-1 or 1))%#t.Buttons+1)
+end
+return Enum.ContextActionResult.Sink
+end,false,Enum.ContextActionPriority.High.Value+100,Enum.KeyCode.Escape,Enum.KeyCode.Tab,
+Enum.KeyCode.Up,Enum.KeyCode.Down,Enum.KeyCode.Left,Enum.KeyCode.Right,
+Enum.KeyCode.Return,Enum.KeyCode.Space,Enum.KeyCode.ButtonA,Enum.KeyCode.ButtonB)
+
+o=ac.MenuOpened:Connect(function()t.AwaitCoreMenu=true;closeModal(true,false)end)
+local w=aa.New('UIScale',{Scale=1,Parent=r.UIElements.MainContainer})
+local x=false
+local function fit()
+if x or t.Closed then return end
+local y=r.UIElements.MainContainer.AbsoluteSize
+if y.X<=0 or y.Y<=0 then return end
+local z=af.UIElements.Main.AbsoluteSize-Vector2.new(24,24)
+local A=math.min(1,z.X/(y.X/w.Scale),z.Y/(y.Y/w.Scale))
+x=true;w.Scale=math.max(0.1,A);x=false
+end
+local y=af.UIElements.Main:GetPropertyChangedSignal'AbsoluteSize':Connect(fit)
+local z=r.UIElements.MainContainer:GetPropertyChangedSignal'AbsoluteSize':Connect(fit)
+local A=r.UIElements.Main:GetPropertyChangedSignal'Visible':Connect(function()
+if r.UIElements.Main.Visible and v then select(v)end
+end)
+r.UIElements.FullScreen.Destroying:Connect(function()y:Disconnect();z:Disconnect();A:Disconnect()end)
+return t,select
+end
+local function footer(r)
+local s=r.UIElements.Main:FindFirstChildWhichIsA'Frame'
+for t,u in ipairs(r.UIElements.Main:GetChildren())do
+if u:IsA'Frame'and u.LayoutOrder==4 then s=u;break end
+end
+local t={}
+for u,v in ipairs(s:GetChildren())do if v:IsA'GuiButton'then table.insert(t,v)end end
+return t
+end
+local function confirm(r)
+local s
+local function cancel()if s then s.Cancelled=true;s.Dialog:Close()end end
+local function proceed()
+if not s or s.Cancelled or s.Confirmed or ah.Disposed or af.Destroyed or af.Closed or not ag.Visible then return end
+s.Confirmed=true;s.Dialog:Close()
+af.BannerLinkStatus='ConfirmedInert'
+
+if ah.OnConfirmed then
+local t,u=pcall(ah.OnConfirmed,r)
+if not t then af.BannerLinkStatus='CallbackFailed';af.BannerLinkError=tostring(u)end
+end
+end
+local t=af:Dialog{Title='Open link?',Width=320,
+Content='Destination: <b>'..escape(r.Host)..'</b>\nExternal opening is unavailable here.',
+Buttons={{Title='Cancel',Variant='Secondary',Callback=cancel},{Title='Continue',Variant='Primary',Callback=proceed}}}
+local u
+s,u=installModal(t,'Confirm');s.Destination=r
+local v=footer(t)
+s.Buttons=v;s.Actions[v[1] ]=cancel;s.Actions[v[2] ]=proceed
+u(1)
+end
+local function open()
+if ah.Disposed or n or not ag.Visible or af.Closed or af.Destroyed or ab:GetFocusedTextBox()or ac.MenuIsOpen then return end
+if#ah.Items==1 then confirm(ah.Items[1]);return end
+if#ah.Items==0 then return end
+local r
+local function cancel()if r then r.Cancelled=true;r.Dialog:Close()end end
+local s=af:Dialog{Title='Banner links',Width=320,Buttons={{Title='Cancel',Variant='Secondary',Callback=cancel}}}
+local t
+r,t=installModal(s,'Choose')
+local u=aa.New('ScrollingFrame',{Name='Destinations',Parent=s.UIElements.Main,LayoutOrder=3,
+Size=UDim2.new(1,0,0,math.min(#ah.Items*46,138)),BackgroundTransparency=1,
+AutomaticCanvasSize=Enum.AutomaticSize.Y,CanvasSize=UDim2.new(),ScrollBarThickness=3,
+ScrollingDirection=Enum.ScrollingDirection.Y},
+{aa.New('UIListLayout',{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder})})
+r.List=u
+for v,w in ipairs(ah.Items)do
+local function choose()
+if n~=r then return end
+r.Restore=false;r.Dialog:Close();confirm(w)
+end
+local x=a.load's'.New(w.Label,nil,choose,'Secondary',u,nil,false,10)
+x.Name='Destination'..v;x.LayoutOrder=v
+x.AutomaticSize=Enum.AutomaticSize.None;x.Size=UDim2.new(1,-4,0,40)
+x.Selectable=true;x.SelectionOrder=v
+local y=x.Frame:FindFirstChildWhichIsA'TextLabel'
+if y then y.RichText=false;y.TextTruncate=Enum.TextTruncate.AtEnd;y.AutomaticSize=Enum.AutomaticSize.None;y.Size=UDim2.new(1,0,1,0)end
+table.insert(r.Buttons,x);r.Actions[x]=choose
+end
+local v=footer(s)[1]
+table.insert(r.Buttons,v);r.Actions[v]=cancel
+t(1)
+end
+function ah.Set(r,s,t)
+closeModal(true,false)
+if p then p:Disconnect();p=nil end
+r.Items=s;r.OnConfirmed=t
+if#s==0 then
+if k then k:Disconnect();k=nil end
+if m then m:Disconnect();m=nil end
+if g then g:Disconnect();g=nil end
+if b then
+if ac.SelectedObject==b then ac.SelectedObject=nil end
+b:Destroy();b=nil;af.UIElements.BannerHitbox=nil
+end
+return
+end
+if b then return end
+b=aa.New('TextButton',{Name='BannerHitbox',Text='',BackgroundTransparency=1,
+Size=UDim2.fromScale(1,1),Parent=ag,Selectable=true,Active=true,AutoButtonColor=false,ZIndex=3},
+{aa.New('UICorner',{CornerRadius=UDim.new(0,af.UICorner-af.UIPadding/2)})})
+af.UIElements.BannerHitbox=b
+g=b.Activated:Connect(open)
+m=ab.TextBoxFocused:Connect(function()
+if ac.SelectedObject==b then ac.SelectedObject=nil end
+end)
+k=ab.InputBegan:Connect(function(u)
+if not n and ac.SelectedObject==b and not ab:GetFocusedTextBox()
+and(u.KeyCode==Enum.KeyCode.Return or u.KeyCode==Enum.KeyCode.Space)then open()end
+end)
+end
+function ah.Dispose(r)
+if r.Disposed then return end
+r.Disposed=true;r:Set({},nil);ad:UnbindAction(q)
+end
+ag.Destroying:Connect(function()ah:Dispose()end)
+ag:GetPropertyChangedSignal'Visible':Connect(function()if not ag.Visible then closeModal(true,false)end end)
+af.UIElements.Main.Main:GetPropertyChangedSignal'Visible':Connect(function()
+if not af.UIElements.Main.Main.Visible then closeModal(true,false)end
+end)
+return ah
+end
+return ae end function a.af()
+
+
+local aa=a.load'j'
+local ab={}
+
+local function contentId(ac)
+if type(ac)=='number'then
+assert(ac>0 and ac<math.huge and ac%1==0,'Banner.Image ID must be a positive integer')
+return'rbxassetid://'..string.format('%.0f',ac)
+end
+assert(type(ac)=='string','Banner.Image must be an image source or numeric asset ID')
+if ac:match'^%d+$'then return'rbxassetid://'..ac end
+local ad=ac:match'^https?://www%.roblox%.com/asset/%?id=(%d+)$'
+or ac:match'^https?://www%.roblox%.com/asset%?id=(%d+)$'
+if ad then return'rbxassetid://'..ad end
+assert(ac==''or ac:match'^rbxassetid://%d+$'or ac:match'^rbxasset://.+'
+or ac:match'^rbxgameasset://.+'or ac:match'^rbxthumb://.+',
+'Unsupported banner source; use a Roblox content ID or configure ResolveImage')
+return ac
 end
 
-function Links.Mount(window,frame)
- local controller={Items={},Disposed=false}
- local button,activation,keyConnection,textConnection,modal,menuConnection,restoreConnection
- local actionName='WindUIBannerLinks:'..game:GetService('HttpService'):GenerateGUID(false)
- local function focusBanner()
-  if not controller.Disposed and button and button.Parent and button.Visible and not window.Closed and not window.Destroyed then
-   Gui.SelectedObject=button
-  end
- end
- local function closeModal(cancelled,restore)
-  local current=modal
-  if not current then return end
-  current.Cancelled=cancelled==true
-  current.Restore=restore~=false
-  current.Dialog:Close()
- end
- local function installModal(dialog,kind)
-  local session={Dialog=dialog,Kind=kind,Buttons={},Actions={},Restore=true,Cancelled=false}
-  modal=session;window.BannerLinkModal=session
-  local original=dialog.Close
-  function dialog:Close()
-   if session.Closed then return function()end end
-   session.Closed=true
-   if modal==session then
-    modal=nil;window.BannerLinkModal=nil
-    Actions:UnbindAction(actionName)
-    if menuConnection then menuConnection:Disconnect();menuConnection=nil end
-   end
-   original(self)
-   if session.AwaitCoreMenu or Gui.MenuIsOpen then
-    if restoreConnection then restoreConnection:Disconnect() end
-    local pendingFocus
-    pendingFocus=Gui.MenuClosed:Connect(function()
-     pendingFocus:Disconnect()
-     if restoreConnection==pendingFocus then restoreConnection=nil;focusBanner() end
-    end)
-    restoreConnection=pendingFocus
-   end
-   if session.Restore then focusBanner() end
-   return function()end
-  end
-  local wanted
-  local function select(index)
-   local target=session.Buttons[index]
-   if not target then return end
-   if not dialog.UIElements.Main.Visible then wanted=index;return end
-   wanted=nil
-   Gui.SelectedObject=target
-   if session.List and target:IsDescendantOf(session.List) then
-    local list=session.List
-    local scale=window:GetUIScale()
-    local y=target.AbsolutePosition.Y-list.AbsolutePosition.Y
-    if y<0 then list.CanvasPosition+=Vector2.new(0,y/scale)
-    elseif y+target.AbsoluteSize.Y>list.AbsoluteSize.Y then
-     list.CanvasPosition+=Vector2.new(0,(y+target.AbsoluteSize.Y-list.AbsoluteSize.Y)/scale)
-    end
-   end
-  end
-  Actions:BindActionAtPriority(actionName,function(_,state,input)
-   if modal~=session then return Enum.ContextActionResult.Pass end
-   if state~=Enum.UserInputState.Begin then return Enum.ContextActionResult.Sink end
-   local key=input.KeyCode
-   if key==Enum.KeyCode.Escape or key==Enum.KeyCode.ButtonB then
-    session.AwaitCoreMenu=key==Enum.KeyCode.Escape;closeModal(true)
-   elseif key==Enum.KeyCode.Return or key==Enum.KeyCode.Space or key==Enum.KeyCode.ButtonA then
-    local action=session.Actions[Gui.SelectedObject]
-    if action then action() end
-   else
-    local index=table.find(session.Buttons,Gui.SelectedObject) or 1
-    local reverse=key==Enum.KeyCode.Up or key==Enum.KeyCode.Left
-     or (key==Enum.KeyCode.Tab and (Input:IsKeyDown(Enum.KeyCode.LeftShift) or Input:IsKeyDown(Enum.KeyCode.RightShift)))
-    select((index-1+(reverse and -1 or 1))%#session.Buttons+1)
-   end
-   return Enum.ContextActionResult.Sink
-  end,false,Enum.ContextActionPriority.High.Value+100,Enum.KeyCode.Escape,Enum.KeyCode.Tab,
-   Enum.KeyCode.Up,Enum.KeyCode.Down,Enum.KeyCode.Left,Enum.KeyCode.Right,
-   Enum.KeyCode.Return,Enum.KeyCode.Space,Enum.KeyCode.ButtonA,Enum.KeyCode.ButtonB)
-  -- Escape can be owned by Roblox CoreGui. Opening that menu also cancels safely.
-  menuConnection=Gui.MenuOpened:Connect(function() session.AwaitCoreMenu=true;closeModal(true,false) end)
-  local scale=Creator.New('UIScale',{Scale=1,Parent=dialog.UIElements.MainContainer})
-  local fitting=false
-  local function fit()
-   if fitting or session.Closed then return end
-   local size=dialog.UIElements.MainContainer.AbsoluteSize
-   if size.X<=0 or size.Y<=0 then return end
-   local available=window.UIElements.Main.AbsoluteSize-Vector2.new(24,24)
-   local factor=math.min(1,available.X/(size.X/scale.Scale),available.Y/(size.Y/scale.Scale))
-   fitting=true;scale.Scale=math.max(0.1,factor);fitting=false
-  end
-  local resizing=window.UIElements.Main:GetPropertyChangedSignal('AbsoluteSize'):Connect(fit)
-  local sizing=dialog.UIElements.MainContainer:GetPropertyChangedSignal('AbsoluteSize'):Connect(fit)
-  local visible=dialog.UIElements.Main:GetPropertyChangedSignal('Visible'):Connect(function()
-   if dialog.UIElements.Main.Visible and wanted then select(wanted) end
-  end)
-  dialog.UIElements.FullScreen.Destroying:Connect(function() resizing:Disconnect();sizing:Disconnect();visible:Disconnect() end)
-  return session,select
- end
- local function footer(dialog)
-  local holder=dialog.UIElements.Main:FindFirstChildWhichIsA('Frame')
-  for _,child in ipairs(dialog.UIElements.Main:GetChildren()) do
-   if child:IsA('Frame') and child.LayoutOrder==4 then holder=child;break end
-  end
-  local buttons={}
-  for _,child in ipairs(holder:GetChildren()) do if child:IsA('GuiButton') then table.insert(buttons,child) end end
-  return buttons
- end
- local function confirm(destination)
-  local session
-  local function cancel() if session then session.Cancelled=true;session.Dialog:Close() end end
-  local function proceed()
-   if not session or session.Cancelled or session.Confirmed or controller.Disposed or window.Destroyed or window.Closed or not frame.Visible then return end
-   session.Confirmed=true;session.Dialog:Close()
-   window.BannerLinkStatus='ConfirmedInert'
-   -- The trusted host may observe confirmation. There is deliberately no built-in URL opener.
-   if controller.OnConfirmed then
-    local ok,message=pcall(controller.OnConfirmed,destination)
-    if not ok then window.BannerLinkStatus='CallbackFailed';window.BannerLinkError=tostring(message) end
-   end
-  end
-  local dialog=window:Dialog({Title='Open link?',Width=320,
-   Content='Destination: <b>'..escape(destination.Host)..'</b>\nExternal opening is unavailable here.',
-   Buttons={{Title='Cancel',Variant='Secondary',Callback=cancel},{Title='Continue',Variant='Primary',Callback=proceed}}})
-  local select
-  session,select=installModal(dialog,'Confirm');session.Destination=destination
-  local buttons=footer(dialog)
-  session.Buttons=buttons;session.Actions[buttons[1]]=cancel;session.Actions[buttons[2]]=proceed
-  select(1) -- Explicit safe default.
- end
- local function open()
-  if controller.Disposed or modal or not frame.Visible or window.Closed or window.Destroyed or Input:GetFocusedTextBox() or Gui.MenuIsOpen then return end
-  if #controller.Items==1 then confirm(controller.Items[1]);return end
-  if #controller.Items==0 then return end
-  local session
-  local function cancel() if session then session.Cancelled=true;session.Dialog:Close() end end
-  local dialog=window:Dialog({Title='Banner links',Width=320,Buttons={{Title='Cancel',Variant='Secondary',Callback=cancel}}})
-  local select
-  session,select=installModal(dialog,'Choose')
-  local list=Creator.New('ScrollingFrame',{Name='Destinations',Parent=dialog.UIElements.Main,LayoutOrder=3,
-   Size=UDim2.new(1,0,0,math.min(#controller.Items*46,138)),BackgroundTransparency=1,
-   AutomaticCanvasSize=Enum.AutomaticSize.Y,CanvasSize=UDim2.new(),ScrollBarThickness=3,
-   ScrollingDirection=Enum.ScrollingDirection.Y},
-   {Creator.New('UIListLayout',{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder})})
-  session.List=list
-  for index,destination in ipairs(controller.Items) do
-   local function choose()
-    if modal~=session then return end
-    session.Restore=false;session.Dialog:Close();confirm(destination)
-   end
-   local row=a.load('s').New(destination.Label,nil,choose,'Secondary',list,nil,false,10)
-   row.Name='Destination'..index;row.LayoutOrder=index
-   row.AutomaticSize=Enum.AutomaticSize.None;row.Size=UDim2.new(1,-4,0,40)
-   row.Selectable=true;row.SelectionOrder=index
-   local label=row.Frame:FindFirstChildWhichIsA('TextLabel')
-   if label then label.RichText=false;label.TextTruncate=Enum.TextTruncate.AtEnd;label.AutomaticSize=Enum.AutomaticSize.None;label.Size=UDim2.new(1,0,1,0) end
-   table.insert(session.Buttons,row);session.Actions[row]=choose
-  end
-  local cancelButton=footer(dialog)[1]
-  table.insert(session.Buttons,cancelButton);session.Actions[cancelButton]=cancel
-  select(1)
- end
- function controller:Set(items,callback)
-  closeModal(true,false)
-  if restoreConnection then restoreConnection:Disconnect();restoreConnection=nil end
-  self.Items=items;self.OnConfirmed=callback
-  if #items==0 then
-   if keyConnection then keyConnection:Disconnect();keyConnection=nil end
-   if textConnection then textConnection:Disconnect();textConnection=nil end
-   if activation then activation:Disconnect();activation=nil end
-   if button then
-    if Gui.SelectedObject==button then Gui.SelectedObject=nil end
-    button:Destroy();button=nil;window.UIElements.BannerHitbox=nil
-   end
-   return
-  end
-  if button then return end
-  button=Creator.New('TextButton',{Name='BannerHitbox',Text='',BackgroundTransparency=1,
-   Size=UDim2.fromScale(1,1),Parent=frame,Selectable=true,Active=true,AutoButtonColor=false,ZIndex=3},
-   {Creator.New('UICorner',{CornerRadius=UDim.new(0,window.UICorner-window.UIPadding/2)})})
-  window.UIElements.BannerHitbox=button
-  activation=button.Activated:Connect(open)
-  textConnection=Input.TextBoxFocused:Connect(function()
-   if Gui.SelectedObject==button then Gui.SelectedObject=nil end
-  end)
-  keyConnection=Input.InputBegan:Connect(function(input)
-   if not modal and Gui.SelectedObject==button and not Input:GetFocusedTextBox()
-    and (input.KeyCode==Enum.KeyCode.Return or input.KeyCode==Enum.KeyCode.Space) then open() end
-  end)
- end
- function controller:Dispose()
-  if self.Disposed then return end
-  self.Disposed=true;self:Set({},nil);Actions:UnbindAction(actionName)
- end
- frame.Destroying:Connect(function() controller:Dispose() end)
- frame:GetPropertyChangedSignal('Visible'):Connect(function() if not frame.Visible then closeModal(true,false) end end)
- window.UIElements.Main.Main:GetPropertyChangedSignal('Visible'):Connect(function()
-  if not window.UIElements.Main.Main.Visible then closeModal(true,false) end
- end)
- return controller
+function ab.Mount(ac,ad)
+local ae={Enabled=false,Title='',Image='',Height=80,ImageOnly=false,ScaleType='Fit'}
+local af=ac.UIElements.SideBar
+local ag=ac.UIElements.SideBarContainer.Content
+local ah,b=af.Size,ag.Size
+local g,k,m
+local n=0
+local o
+local p
+local function cancelLoad()
+n+=1
+if o then pcall(task.cancel,o);o=nil end
 end
-return Links
+local function ensureFrame()
+if g then return end
+local q=ac.UIPadding/2
+g=aa.NewRoundFrame(ac.UICorner-q,'Squircle',{
+Name='SidebarBanner',Parent=ac.UIElements.SideBarContainer,
+Position=UDim2.fromOffset(q,0),
+Size=UDim2.new(1,-q,0,ae.Height),ClipsDescendants=true,
+ThemeTag={ImageColor3='WindowSearchBarBackground'},ImageTransparency=0,
+})
+k=aa.New('ImageLabel',{Name='BannerImage',Parent=g,
+Size=UDim2.fromScale(1,1),ScaleType=Enum.ScaleType.Fit,BackgroundTransparency=1,Visible=false},
+{aa.New('UICorner',{CornerRadius=UDim.new(0,ac.UICorner-q)})})
+m=aa.New('TextLabel',{Name='BannerTitle',Parent=g,
+Position=UDim2.fromOffset(q,0),Size=UDim2.new(1,-q*2,1,0),
+BackgroundTransparency=1,Text='',TextSize=18,
+TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,
+FontFace=Font.new(aa.Font,Enum.FontWeight.SemiBold),ThemeTag={TextColor3='Text'}})
+ac.UIElements.Banner=g
+g.Destroying:Connect(cancelLoad)
+end
+function ac.SetBanner(q,r)
+local s=table.clone(ae)
+if type(r)=='boolean'then s.Enabled=r
+else
+assert(type(r)=='table','Banner expects a table or boolean')
+for t,u in pairs(r)do s[t]=u end
+end
+assert(type(s.Enabled)=='boolean','Banner.Enabled must be boolean')
+assert(type(s.Title)=='string','Banner.Title must be a string')
+assert(type(s.ImageOnly)=='boolean','Banner.ImageOnly must be boolean')
+assert(s.ScaleType=='Fit'or s.ScaleType=='Crop','Banner.ScaleType must be Fit or Crop (never Stretch)')
+assert(type(s.Height)=='number'and s.Height==s.Height and s.Height>=24 and s.Height<=240,'Banner.Height must be 24 to 240 pixels')
+if s.ResolveImage==false then s.ResolveImage=nil end
+assert(s.ResolveImage==nil or type(s.ResolveImage)=='function','Banner.ResolveImage must be a function or false')
+if s.OnLinkConfirmed~=nil and type(s.OnLinkConfirmed)~='function'then return nil,'Banner.OnLinkConfirmed must be a trusted host callback'end
+if s.Links~=nil then
+local t,u=a.load'ae'.Validate(s.Links)
+if not t then ac.BannerLinkError=u;return nil,u end
+s.Links=t
+end
+local t=s.Image
+assert(type(t)=='string'or type(t)=='number','Banner.Image must be a string or number')
 
-end function a.af()
+local u=not s.ResolveImage and contentId(t)or nil
+cancelLoad()
+ae=s;q.BannerConfig=table.clone(ae)
+if ae.Enabled then
+ensureFrame();g.Visible=true;g.Size=UDim2.new(1,-ac.UIPadding/2,0,ae.Height)
+if ae.Links and#ae.Links>0 then
+p=p or a.load'ae'.Mount(ac,g)
+p:Set(ae.Links,ae.OnLinkConfirmed)
+elseif p then p:Set({},nil)end
+g.ImageTransparency=ae.ImageOnly and 1 or 0
+m.Text=ae.Title;m.Visible=not ae.ImageOnly and ae.Title~=''
+k.Image='';k.Visible=false;k.ScaleType=Enum.ScaleType[ae.ScaleType]
+local v=ae.Height+6
+af.Size=ah-UDim2.fromOffset(0,v)
+ag.Size=b-UDim2.fromOffset(0,v)
+ac.BannerLoadStatus=t==''and'Idle'or'Loading'
+if t~=''then
+if u then
+
+
+k.Image=u;k.Visible=u~='';ac.BannerLoadStatus='Assigned'
+else
+local w=n
+local x=ae.ResolveImage
+o=task.defer(function()
+local y,z=pcall(function()return u or contentId(x(t))end)
+if w~=n or not g.Parent or ac.Destroyed then return end
+o=nil
+if y then k.Image=z;k.Visible=z~='';ac.BannerLoadStatus='Assigned'
+else ac.BannerLoadStatus='Failed'end
+end)
+end
+end
+else
+if p then p:Set({},nil)end
+ac.BannerLoadStatus='Idle'
+if g then g.Visible=false end
+af.Size=ah;ag.Size=b
+end
+return q
+end
+if ad==true then ac:SetBanner(true)
+elseif type(ad)=='table'then
+local q=table.clone(ad);if q.Enabled==nil then q.Enabled=true end
+ac:SetBanner(q)
+else ac.BannerConfig=table.clone(ae)end
+end
+return ab end function a.ag()
 
 
 local aa=a.load'j'
@@ -36830,7 +36828,7 @@ if ag.CurrentSearch and ag.CurrentSearch.Keyboard and not ag.CurrentSearch.Closi
 aa.ReducedMotion=false
 end)
 end
-return ae end function a.ag()
+return ae end function a.ah()
 
 
 
@@ -39045,7 +39043,7 @@ Z.Object.Visible=false
 end
 end
 end
-end a.load'ae'
+end a.load'af'
 
 
 
@@ -39074,7 +39072,7 @@ end a.load'ae'
 
 
 .Mount(q,p.Banner)
-if p.StudioFeatures then a.load'af'
+if p.StudioFeatures then a.load'ag'
 .Mount(q,p.StudioFeatures,p.WindUI)
 end
 return q
@@ -39384,7 +39382,7 @@ aa:SetTheme"Dark"
 aa:SetLanguage(aj.Language)
 
 function aa.CreateWindow(o,p)
-local q=a.load'ag'
+local q=a.load'ah'
 
 if not ae:IsStudio()and writefile then
 if not isfolder"WindUI"then
