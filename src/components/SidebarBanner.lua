@@ -79,6 +79,11 @@ function Banner.Mount(window,config)
    content.Size=originalContentSize-UDim2.fromOffset(0,reserved)
    window.BannerLoadStatus=source=='' and 'Idle' or 'Loading'
    if source~='' then
+    if id then
+     -- Assigning a native content ID starts Roblox's asynchronous image fetch.
+     -- No preload/yield is needed, and no deferred layout work is added.
+     image.Image=id;image.Visible=id~='';window.BannerLoadStatus='Assigned'
+    else
     local token=revision
     local resolver=options.ResolveImage
     pending=task.defer(function()
@@ -88,6 +93,7 @@ function Banner.Mount(window,config)
      if ok then image.Image=value;image.Visible=value~='';window.BannerLoadStatus='Assigned'
      else window.BannerLoadStatus='Failed' end
     end)
+    end
    end
   else
    window.BannerLoadStatus='Idle'
