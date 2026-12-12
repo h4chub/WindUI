@@ -1,7 +1,7 @@
 name: Build Huss WindUI
 on:
   push:
-    branches: [main, review/studio-usability]
+    branches: [main, review/studio-usability, review/huss-theme]
   workflow_dispatch:
 permissions:
   contents: write

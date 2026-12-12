@@ -1,14 +1,18 @@
+> **Current review build:** [Developer guide](docs/huss/GETTING-STARTED.md) · [Validation limits](docs/huss/LOADER-VALIDATION.md) · [Standalone bundle](dist/main.lua)
+>
+> Use the review branch for latest updates or a full commit SHA to pin exact bytes. This is a review checkpoint, not a new tagged release. The original default appearance remains locked; HUSS artwork/theme are optional owned-Studio presets.
+
 # Huss WindUI: original appearance restored
 
 Maintained fork of [Footagesus/WindUI](https://github.com/Footagesus/WindUI), preserving its original MIT license and upstream history.
 
-**WindUI's original design is locked.** The current 0.2.1-dev correction is unreleased. The two authorized layout changes are moving the original search control beside minimize and placing an optional image banner in its former sidebar slot. The rejected v0.2.0-dev design remains archived in Git history and its existing tag.
+**WindUI's original design is locked.** The current 0.2.1-dev correction is unreleased. The two approved layout changes are moving the original search control beside minimize and placing an optional image banner in its former sidebar slot. The rejected v0.2.0-dev design remains archived in Git history and its existing tag.
 
-[Approved restoration comparison](docs/huss/restoration/README.md) · [Source changes](docs/huss/SOURCE_CHANGES.md) · [Banner API](docs/huss/SIDEBAR.md)
+[Current actual Studio preview](docs/huss/search-banner/README.md) · [Approved restoration comparison](docs/huss/restoration/README.md) · [Source changes](docs/huss/SOURCE_CHANGES.md) · [Banner API](docs/huss/SIDEBAR.md)
 
-![Upstream and the optional banner](docs/huss/restoration/comparison.webp)
+![Original WindUI with relocated search and an image-only banner](docs/huss/search-banner/updated.webp)
 
-The comparison above records the approved restoration before the later search relocation. Its disabled-banner capture matched upstream pixel-for-pixel. The current revision changes only the two authorized placements and banner content options. Original font, controls, themes, icons, animations, transparency and shadows remain locked. 60 unaffected modules match upstream Git blob hashes. See the [current validation checkpoint](docs/huss/search-banner/README.md).
+The earlier restoration without a banner matched upstream pixel-for-pixel; that comparison remains archived. The current revision changes only the two requested placements and banner content options. Original font, controls, themes, icons, animations, transparency and shadows remain locked. 60 unaffected modules match upstream Git blob hashes.
 
 | Path | Purpose |
 |---|---|
