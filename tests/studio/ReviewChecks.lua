@@ -1,10 +1,10 @@
 local Checks={}
-function Checks.Run()
+function Checks.Run(mode)
  local runner=require(script.Parent.ReviewRunner)
  local Input=game:GetService('UserInputService');local Http=game:GetService('HttpService')
  local virtual=runner.Virtual();local count=0
  local function check(ok,label) assert(ok,label);count+=1;print('[REVIEW_CHECK] PASS '..label) end
- local e=runner.Load('Candidate',true,{SearchShortcut={KeyCode=Enum.KeyCode.F,Modifier=Enum.KeyCode.LeftControl},RememberWindow=true},nil,'native')
+ local e=runner.Load('Candidate',true,{SearchShortcut={KeyCode=Enum.KeyCode.F,Modifier=Enum.KeyCode.LeftControl},RememberWindow=true},nil,mode or 'native')
  local w=e.Window;Checks.Entry=e;task.wait(1)
  local function shortcut()
   virtual:SendKey(true,Enum.KeyCode.LeftControl,false);runner.Key(virtual,Enum.KeyCode.F);virtual:SendKey(false,Enum.KeyCode.LeftControl,false);task.wait(0.2)
@@ -84,5 +84,31 @@ function Checks.Run()
  w:Open();task.wait(1);w:SetSize(UDim2.fromOffset(720,520));w.Position=UDim2.fromScale(0.5,0.5);w.UIElements.Main.Position=w.Position
  print('[REVIEW_CHECK] COMPLETE '..count)
  return e,count
+end
+function Checks.RunIconPacks()
+ local root=script.Parent.Candidate.WindUI:Clone();root.Parent=script.Parent
+ local provider=require(root.src.modules.IconProvider)
+ local count=0
+ for _,name in ipairs({'lucide','solar','craft','geist','sfsymbols','gravity'}) do
+  local pack=provider.Icons[name]
+  assert(rawget(pack,'Icons')==nil and rawget(pack,'Spritesheets')==nil,'Pack allocated eagerly: '..name)
+  local fields=0;for _ in pack do fields+=1 end
+  assert(fields>0,'Generalized iteration failed: '..name)
+  local original=require(root.src.Icons[name].dist.Icons)
+  for field,value in pairs(original) do assert(pack[field]==value,'Pinned data identity changed: '..name..'.'..field) end
+  if original.Icons then
+   local icon,data=next(original.Icons)
+   local actual=provider.Icon(name..':'..icon)
+   assert(actual and actual[1]==original.Spritesheets[tostring(data.Image)] and actual[2]==data,'Resolver mismatch: '..name)
+  else
+   local icon,image=next(original)
+   assert(provider.GetIcon(name..':'..icon)==image,'String resolver mismatch: '..name)
+  end
+  count+=1;print('[REVIEW_ICON] PASS '..name)
+ end
+ provider.AddIcons('review',{sample=123})
+ assert(provider.GetIcon('review:sample')[1]=='rbxassetid://123','Custom pack compatibility')
+ root:Destroy();print('[REVIEW_ICON] COMPLETE '..count)
+ return count
 end
 return Checks

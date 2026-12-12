@@ -2,11 +2,17 @@
 
 ## 0.2.1-dev (unreleased)
 
+Review branch only, based on approved source 097f2fa:
+
+- Added Studio-only opt-in keyboard search, window-state hooks through existing profile custom data, and reduced motion. Defaults retain the approved appearance and motion.
+- Assigned native banner content IDs without waiting for art, and deferred/cancelled custom image resolvers with banner geometry reserved.
+- Deferred allocation of original icon packs until first use; all pinned pack data and icon resolver functions remain unchanged.
+- Added separate owned-Studio functional and cold-input benchmark fixtures. No release, tag or merge is authorized.
+
 - Moved the existing search control beside the default minimize button without changing the three window buttons or search callback.
 - Moved the optional banner into the former sidebar search slot, directly above tabs.
 - Added image-only display, numeric/content asset IDs, configurable image source resolution, and aspect-preserving Fit/Crop modes. No default banner image or forced text.
-- Captured an actual updated Studio preview; 16 banner/search assertions, three original button geometry checks, and minimum-size layout checks passed.
-
+- Added actual updated Studio preview, 16 banner/search checks, original button geometry checks, and minimum-size layout checks.
 - Restored the original WindUI appearance and interaction code from official upstream 1.6.66.
 - Removed the rejected v0.2.0-dev visual modifications. Its existing tag and history remain intact.
 - Retained an optional title/image sidebar banner with configurable height. The initial restoration's disabled-banner render matched upstream exactly, before the later authorized search relocation.

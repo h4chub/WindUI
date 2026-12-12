@@ -35,7 +35,8 @@ end
 function Runner.Benchmark(which,banner,run)
  local virtual=Runner.Virtual()
  local started=os.clock();local clicked;local armed=false;local attempts=0
- local entry=Runner.Load(which,banner,nil,function() if armed and not clicked then clicked=os.clock() end end)
+ local features=which=='Candidate' and {SearchShortcut=true,RememberWindow=true,ReducedMotion=false} or nil
+ local entry=Runner.Load(which,banner,features,function() if armed and not clicked then clicked=os.clock() end end)
  local made=os.clock()
  local hitbox=entry.Handles.Toggle.ToggleFrame.UIElements.Main:FindFirstChild('Hitbox',true)
  assert(hitbox,'Original toggle hitbox missing')
@@ -49,15 +50,21 @@ function Runner.Benchmark(which,banner,run)
  end
  assert(clicked,'No real toggle click reached its callback')
  local record={Variant=which,Banner=banner,Run=run,ConstructionMs=(made-started)*1000,
-  FirstClickMs=(clicked-started)*1000,Attempts=attempts,StudioVersion=version()}
+  FirstClickMs=(clicked-started)*1000,Attempts=attempts,StudioVersion=version(),FeaturesEnabled=features~=nil,
+  Viewport={X=entry.UI.ScreenGui.AbsoluteSize.X,Y=entry.UI.ScreenGui.AbsoluteSize.Y}}
  table.insert(Runner.Results,record)
  print('[WINDUI_PROFILE] '..game:GetService('HttpService'):JSONEncode(record))
  Runner.Dispose(entry)
  return record
 end
 function Runner.Batch(run)
- local sequence=run%2==1 and {{'Baseline',false},{'Candidate',false},{'Candidate',true},{'Baseline',true}}
-  or {{'Candidate',true},{'Baseline',true},{'Baseline',false},{'Candidate',false}}
+ local orders={
+  {{'Baseline',false},{'Candidate',false},{'Candidate',true},{'Baseline',true}},
+  {{'Candidate',true},{'Baseline',true},{'Baseline',false},{'Candidate',false}},
+  {{'Baseline',true},{'Candidate',true},{'Candidate',false},{'Baseline',false}},
+  {{'Candidate',false},{'Baseline',false},{'Baseline',true},{'Candidate',true}},
+ }
+ local sequence=orders[(run-1)%4+1]
  for _,case in ipairs(sequence) do Runner.Benchmark(case[1],case[2],run) end
  print('[WINDUI_PROFILE] SESSION COMPLETE '..run)
 end
