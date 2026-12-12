@@ -10,7 +10,18 @@ local WindUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/h4chub
 
 This returns the library. It does not create a window, add game logic or run a demo. This pattern needs a compatible host that supplies HTTP retrieval and `loadstring`; ordinary Roblox LocalScripts do not supply it. For owned Studio testing, use the saved fixture and ModuleScript entry point. No executor integration or game execution was added or tested.
 
-## Choose a specific version
+## Simple version numbers
+
+Use a frozen numbered download instead of a commit ID:
+
+```lua
+local VERSION = "1.0.0"
+local WindUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/h4chub/WindUI/review/huss-theme/versions/" .. VERSION .. ".lua"))()
+```
+
+`1.0.0` is the numbered snapshot of the standard CI-built bundle from `3dcd1bde4f9c8893d06a3ddb86fb653a12891a67`. It retains the current review status and testing limits; the number is not a new stability certification, Git tag, or release. The inherited internal package label remains unchanged. Existing numbered snapshots are write-once: future updates use a new number, while the latest URL keeps advancing. The version directory is never overwritten by the automatic build job.
+
+## Pin by commit instead
 
 ```lua
 local VERSION = "review/huss-theme"
