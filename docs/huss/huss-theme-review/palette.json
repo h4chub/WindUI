@@ -1,0 +1,33 @@
+{
+  "sourceSHA256": "63b75e332e06853f544e738d632baf1893c4b56fa9f16628eae0338ba4bb6689",
+  "samplePixel": [
+    20,
+    320
+  ],
+  "palette": {
+    "sampledBlue": "5D88DD",
+    "Background": "0B1220",
+    "Accent": "121D30",
+    "Dialog": "111B2B",
+    "ElementBackground": "162236",
+    "Button": "283950",
+    "Text": "F5F6F8",
+    "Placeholder": "B4BECC",
+    "Icon": "C2CBD8"
+  },
+  "WCAG_sRGB_contrast": {
+    "Text on Background": 17.315,
+    "Text on Dialog": 15.977,
+    "Text on ElementBackground": 14.755,
+    "Placeholder on Background": 9.966,
+    "Placeholder on Dialog": 9.196,
+    "Placeholder on ElementBackground": 8.493,
+    "Icon on Background": 11.437,
+    "Icon on Dialog": 10.554,
+    "Icon on ElementBackground": 9.746,
+    "sampledBlue on Background": 5.377,
+    "sampledBlue on Dialog": 4.962,
+    "sampledBlue on ElementBackground": 4.582
+  },
+  "notes": "Ratios are palette pairs, not a blanket claim about alpha-composited or disabled states."
+}

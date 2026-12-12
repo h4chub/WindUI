@@ -1,0 +1,160 @@
+[
+  {
+    "BannerHeight": 80,
+    "ImageOnly": true,
+    "Banner": true,
+    "Fit": true,
+    "ArtLoaded": true,
+    "Focus": false,
+    "Locked": false,
+    "SearchButtonGap": 9,
+    "Theme": "Dark",
+    "Size": {
+      "Y": 520,
+      "X": 720
+    },
+    "Case": "dark-on"
+  },
+  {
+    "BannerHeight": 80,
+    "ImageOnly": true,
+    "Banner": true,
+    "Fit": true,
+    "ArtLoaded": true,
+    "Focus": false,
+    "Locked": false,
+    "SearchButtonGap": 9,
+    "Theme": "HUSS",
+    "Size": {
+      "Y": 520,
+      "X": 720
+    },
+    "Case": "huss-on"
+  },
+  {
+    "Banner": false,
+    "Focus": false,
+    "Locked": false,
+    "SearchButtonGap": 9,
+    "Theme": "Dark",
+    "Size": {
+      "Y": 520,
+      "X": 720
+    },
+    "Case": "dark-off"
+  },
+  {
+    "Banner": false,
+    "Focus": false,
+    "Locked": false,
+    "SearchButtonGap": 9,
+    "Theme": "HUSS",
+    "Size": {
+      "Y": 520,
+      "X": 720
+    },
+    "Case": "huss-off"
+  },
+  {
+    "BannerHeight": 80,
+    "ImageOnly": true,
+    "Banner": true,
+    "Fit": true,
+    "ArtLoaded": true,
+    "Focus": true,
+    "Locked": true,
+    "SearchButtonGap": 9,
+    "Theme": "Dark",
+    "Size": {
+      "Y": 350,
+      "X": 560
+    },
+    "Case": "dark-min-on"
+  },
+  {
+    "BannerHeight": 80,
+    "ImageOnly": true,
+    "Banner": true,
+    "Fit": true,
+    "ArtLoaded": true,
+    "Focus": true,
+    "Locked": true,
+    "SearchButtonGap": 9,
+    "Theme": "HUSS",
+    "Size": {
+      "Y": 350,
+      "X": 560
+    },
+    "Case": "huss-min-on"
+  },
+  {
+    "Banner": false,
+    "Focus": true,
+    "Locked": true,
+    "SearchButtonGap": 9,
+    "Theme": "Dark",
+    "Size": {
+      "Y": 350,
+      "X": 560
+    },
+    "Case": "dark-min-off"
+  },
+  {
+    "Banner": false,
+    "Focus": true,
+    "Locked": true,
+    "SearchButtonGap": 9,
+    "Theme": "HUSS",
+    "Size": {
+      "Y": 350,
+      "X": 560
+    },
+    "Case": "huss-min-off"
+  },
+  {
+    "BannerHeight": 80,
+    "ImageOnly": true,
+    "Banner": true,
+    "TopMatch": true,
+    "SearchFocus": true,
+    "Fit": true,
+    "ArtLoaded": true,
+    "Focus": false,
+    "Locked": false,
+    "SearchButtonGap": 9,
+    "Theme": "Dark",
+    "Size": {
+      "Y": 520,
+      "X": 720
+    },
+    "Case": "dark-search"
+  },
+  {
+    "BannerHeight": 80,
+    "ImageOnly": true,
+    "Banner": true,
+    "TopMatch": true,
+    "SearchFocus": true,
+    "Fit": true,
+    "ArtLoaded": true,
+    "Focus": false,
+    "Locked": false,
+    "SearchButtonGap": 9,
+    "Theme": "HUSS",
+    "Size": {
+      "Y": 520,
+      "X": 720
+    },
+    "Case": "huss-search"
+  },
+  {
+    "Banner": false,
+    "PresetRegistered": false,
+    "Theme": "Dark",
+    "Size": {
+      "Y": 520,
+      "X": 720
+    },
+    "Case": "stock-control"
+  }
+]
