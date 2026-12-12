@@ -26,6 +26,7 @@ function Banner.Mount(window,config)
  local frame,image,label
  local revision=0
  local pending
+ local linksController
  local function cancelLoad()
   revision+=1
   if pending then pcall(task.cancel,pending);pending=nil end
@@ -40,7 +41,8 @@ function Banner.Mount(window,config)
    ThemeTag={ImageColor3='WindowSearchBarBackground'},ImageTransparency=0,
   })
   image=Creator.New('ImageLabel',{Name='BannerImage',Parent=frame,
-   Size=UDim2.fromScale(1,1),ScaleType=Enum.ScaleType.Fit,BackgroundTransparency=1,Visible=false})
+   Size=UDim2.fromScale(1,1),ScaleType=Enum.ScaleType.Fit,BackgroundTransparency=1,Visible=false},
+   {Creator.New('UICorner',{CornerRadius=UDim.new(0,window.UICorner-padding)})})
   label=Creator.New('TextLabel',{Name='BannerTitle',Parent=frame,
    Position=UDim2.fromOffset(padding,0),Size=UDim2.new(1,-padding*2,1,0),
    BackgroundTransparency=1,Text='',TextSize=18,
@@ -63,6 +65,12 @@ function Banner.Mount(window,config)
   assert(type(nextOptions.Height)=='number' and nextOptions.Height==nextOptions.Height and nextOptions.Height>=24 and nextOptions.Height<=240,'Banner.Height must be 24 to 240 pixels')
   if nextOptions.ResolveImage==false then nextOptions.ResolveImage=nil end
   assert(nextOptions.ResolveImage==nil or type(nextOptions.ResolveImage)=='function','Banner.ResolveImage must be a function or false')
+  if nextOptions.OnLinkConfirmed~=nil and type(nextOptions.OnLinkConfirmed)~='function' then return nil,'Banner.OnLinkConfirmed must be a trusted host callback' end
+  if nextOptions.Links~=nil then
+   local validated,reason=require('./BannerLinks').Validate(nextOptions.Links)
+   if not validated then window.BannerLinkError=reason;return nil,reason end
+   nextOptions.Links=validated
+  end
   local source=nextOptions.Image
   assert(type(source)=='string' or type(source)=='number','Banner.Image must be a string or number')
   -- Native IDs validate synchronously; caller-supplied resolvers may yield off the startup path.
@@ -71,6 +79,10 @@ function Banner.Mount(window,config)
   options=nextOptions;self.BannerConfig=table.clone(options)
   if options.Enabled then
    ensureFrame();frame.Visible=true;frame.Size=UDim2.new(1,-window.UIPadding/2,0,options.Height)
+   if options.Links and #options.Links>0 then
+    linksController=linksController or require('./BannerLinks').Mount(window,frame)
+    linksController:Set(options.Links,options.OnLinkConfirmed)
+   elseif linksController then linksController:Set({},nil) end
    frame.ImageTransparency=options.ImageOnly and 1 or 0
    label.Text=options.Title;label.Visible=not options.ImageOnly and options.Title~=''
    image.Image='';image.Visible=false;image.ScaleType=Enum.ScaleType[options.ScaleType]
@@ -96,6 +108,7 @@ function Banner.Mount(window,config)
     end
    end
   else
+   if linksController then linksController:Set({},nil) end
    window.BannerLoadStatus='Idle'
    if frame then frame.Visible=false end
    list.Size=originalListSize;content.Size=originalContentSize

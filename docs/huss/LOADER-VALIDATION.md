@@ -1,0 +1,11 @@
+# Review loader validation
+
+This is the branch delivery checkpoint following the local rounded-banner review. Source and bundled review code are published with authorization; no tag, release or merge is created. The earlier 10c364d and 19f9d88 rollback commits remain intact.
+
+The first uploaded bundle is exactly the 1,346,619-byte Studio-tested candidate, SHA-256 `40924974d5c0293caaf948c6e14672254d9f6fb408753c0c5bdb0005729fa1a0`. It was reproduced byte-for-byte from the preserved DarkLua module table and the two banner modules. It is not claimed to be a fresh standard DarkLua build. The local pinned CLI was unavailable and the official download was blocked. The existing GitHub build workflow is the standard rebuild path; inspect its result before claiming that rebuild passed. A later successful rebuild may produce different bundle bytes; pin that later commit to adopt it deliberately.
+
+Actual owned Studio results: 31 assertions passed through HussWideReview.Show, covering passive/one/multiple links, pointer, arrows/Enter, invalid HTTPS cases, host display, harmless Cancel, callback counts and minimum-size modal containment. Native viewport Esc canceled the banner confirmation without invoking its callback; a second Esc closed Roblox's Core menu and restored banner focus. Play was stopped and final source was preserved in Edit.
+
+Touch is unverified: official VirtualInput returned `VirtualInput::SendTouch: not supported yet.` Native Tab is unverified; virtual Tab is reserved by CoreGui. Earlier search-Esc, normal-playback motion and cross-session config gaps remain open. No startup timing differences were chased and no new speed claim is made. The loadstring/HTTP path itself has not been executed in Roblox Player or a game. External link confirmation used only an inert local callback. No purchase or outbound URL was tested.
+
+58 upstream modules and the reviewed exception hashes passed the visual lock. The original MIT license passed its checksum guard. The original square PNG, cleaned wide PNG, optional theme and static gradient remained unchanged. No artwork is embedded in the library. Real normal/minimum screenshots and the complete raw evidence are retained in the local recoverable checkpoint, not duplicated into this loader publication.
