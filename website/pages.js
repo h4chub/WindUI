@@ -1,26 +1,26 @@
 window.DOC_PAGES = [
   {
     "id": "introduction",
-    "title": "Build with Huss WindUI.",
+    "title": "Huss WindUI",
     "group": "Start here",
-    "lead": "The WindUI you know. Maintained for Huss Hub, with its original design intact and room for your own projects.",
+    "lead": "Documentation for the Huss Hub fork of WindUI.",
     "sections": [
       {
-        "title": "A familiar foundation",
-        "text": "Our source-level fork preserves WindUI’s controls, typography and default motion. Add the optional image banner when you need it. Keep your application logic separate from the framework.",
+        "title": "Overview",
+        "text": "WindUI’s original controls, themes and animations are preserved. Our fork adds the optional sidebar banner and moves search into the top bar. Game code stays separate from the library.",
         "code": null,
         "rows": null,
         "note": null
       },
       {
-        "title": "Start with a window",
-        "text": "Load the library, create a window, then add your tabs and controls. The loader returns the library; it does not automatically create a demo.",
+        "title": "Quick start",
+        "text": "Load the library, then create a window and a tab.",
         "code": "local WindUI = loadstring(game:HttpGet(\"{{URL}}\"))()\n\nlocal Window = WindUI:CreateWindow({\n    Title = \"Huss Hub\",\n    Author = \"Your project\",\n    Size = UDim2.fromOffset(720, 520),\n    Theme = \"Dark\",\n    Banner = false,\n})\n\nlocal Home = Window:Tab({Title = \"Home\", Icon = \"house\"})\nHome:Button({Title = \"Hello\", Callback = function()\n    print(\"Hello from Huss WindUI\")\nend})\nWindow:SelectTab(1)",
         "rows": null,
         "note": null
       },
       {
-        "title": "Choose how you update",
+        "title": "Versions",
         "text": "Use a numbered snapshot to stay on one build. Choose latest review to adopt new bundled updates the next time your script loads.",
         "code": null,
         "rows": [
@@ -40,7 +40,7 @@ window.DOC_PAGES = [
         "note": null
       },
       {
-        "title": "Know the environment",
+        "title": "Compatibility",
         "text": "Remote loadstring examples require a compatible Luau host with HTTP retrieval and compilation. Ordinary Roblox LocalScripts do not provide this loading pattern. For owned Studio review, use the repository’s ModuleScript fixture.",
         "code": null,
         "rows": null,
