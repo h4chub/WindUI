@@ -454,6 +454,7 @@ function SearchBar.new(TabModule, Parent, OnClose)
 			self.Closing = true
 			game:GetService('ContextActionService'):UnbindAction(self.Keyboard.Action)
 			self.Keyboard.Connection:Disconnect()
+			self.Keyboard.Escape:Disconnect()
 			TextBox:ReleaseFocus()
 		end
 		task.spawn(function()
@@ -568,7 +569,15 @@ function SearchBar.new(TabModule, Parent, OnClose)
 			self:Close(true)
 			options.Cancel()
 		end
+		self.Keyboard.Escape = UserInputService.InputBegan:Connect(function(input)
+			local focused = UserInputService:GetFocusedTextBox()
+			if input.KeyCode == Enum.KeyCode.Escape and (not focused or focused == TextBox) then
+				self:CancelKeyboard()
+			end
+		end)
 		game:GetService('ContextActionService'):BindActionAtPriority(action, function(_, state)
+			local focused = UserInputService:GetFocusedTextBox()
+			if focused and focused ~= TextBox then return Enum.ContextActionResult.Pass end
 			if state == Enum.UserInputState.Begin then
 				self:CancelKeyboard()
 			end
