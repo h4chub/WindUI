@@ -1,0 +1,3 @@
+WindUI by Footagesus. Original MIT license retained.
+Huss Hub maintains the reviewed source-level fork.
+Local Studio packaging only; no public release, Git tag, commit, push or deployment.
