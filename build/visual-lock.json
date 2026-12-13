@@ -93,7 +93,7 @@
       "src/modules/DropdownState.lua": "131772df29d565f19cfe7590b8958e9e3b7750b3",
       "src/modules/OwnedGui.lua": "b7c725f019cebf40527458592d096137be5c2746",
       "src/modules/ErrorNotice.lua": "3db4b4f63d3269fc91aa21d2125e6e3f6a4b1ad4",
-      "src/modules/UserControls.lua": "61d6d1dd6b7b9d063c56f676178f1aee4d268468"
+      "src/modules/UserControls.lua": "e8e8a3fab679232c2419211507bc3a2b3b3cc53a"
     },
     "status": "User-authorized opt-in additions; Studio visual comparison remains unverified"
   }

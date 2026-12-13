@@ -100,7 +100,7 @@ function Controls.new(ui,window,options)
   local frame=assert(control.ButtonFrame,'Help attaches to buttons; Tooltip can attach to any separate help target')
   local title=frame.UIElements.Container.TitleFrame
   title.Size=UDim2.new(title.Size.X.Scale,title.Size.X.Offset-40,title.Size.Y.Scale,title.Size.Y.Offset)
-  local icon=Creator.Image('circle-help','Help',0,window.Folder,'Tooltip',true)
+  local icon=Creator.Image('info','Help',0,window.Folder,'Tooltip',true)
   icon.Size=UDim2.fromOffset(18,18);icon.AnchorPoint=Vector2.new(0.5,0.5);icon.Position=UDim2.fromScale(0.5,0.5)
   local button=Creator.New('TextButton',{Parent=root,Text='',BackgroundTransparency=1,Selectable=true,
    Size=UDim2.fromOffset(32,36),AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-26,0.5,0)},{icon})
