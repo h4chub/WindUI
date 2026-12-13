@@ -1,5 +1,5 @@
 --[[
-Huss WindUI v0.2.1-dev | 2026-12-12
+Huss WindUI v1.1.0 | 2026-12-13
 Maintained fork: https://github.com/h4chub/WindUI
 Original WindUI by Footagesus (Footages, .ftgs, oftgs).
 Copyright (c) 2026 Footages. MIT License; see LICENSE.
@@ -26174,7 +26174,7 @@ return e end function a.m()
 return[[
 {
   "name": "huss-windui",
-  "version": "0.2.1-dev",
+  "version": "1.1.0",
   "main": "./dist/main.lua",
   "repository": "https://github.com/h4chub/WindUI",
   "author": "Huss Hub contributors; original WindUI by Footagesus",
@@ -39076,7 +39076,400 @@ if p.StudioFeatures then a.load'ag'
 .Mount(q,p.StudioFeatures,p.WindUI)
 end
 return q
-end end end
+end end function a.ai()
+
+
+local aa={}
+function aa.new()
+local ab={Closed=false,Items={}}
+local function dispose(ac,ad)
+local ae=typeof and typeof(ac)or type(ac)
+if ad then ac[ad](ac)
+elseif type(ac)=='function'then ac()
+elseif type(ac)=='thread'then task.cancel(ac)
+elseif ae=='Instance'then ac:Destroy()
+elseif ae=='RBXScriptConnection'then ac:Disconnect()
+elseif type(ac)=='table'and ac.Disconnect then ac:Disconnect()
+elseif ac.Destroy then ac:Destroy()
+elseif ac.Cancel then ac:Cancel()
+else error'Unsupported cleanup resource'end
+end
+function ab.Add(ac,ad,ae)
+assert(ad~=nil,'Register an actual resource')
+if ac.Closed then pcall(dispose,ad,ae)else ac.Items[ad]=ae or false end
+return ad
+end
+function ab.Remove(ac,ad)ac.Items[ad]=nil end
+function ab.Clean(ac)
+if ac.Closed then return end
+ac.Closed=true
+local ad=ac.Items;ac.Items={}
+for ae,af in pairs(ad)do
+local ag,ah=pcall(dispose,ae,af or nil)
+if not ag then warn('[WindUI cleanup] '..tostring(ah))end
+end
+end
+ab.Destroy=ab.Clean
+return ab
+end
+return aa end function a.aj()
+
+
+local aa={}
+function aa.new(ab,ac,ad)
+assert(type(ab)=='number'and ab==ab and ab>=0 and ab<=5,'Delay must be 0–5 seconds')
+assert(type(ac)=='function','Callback required')
+ad=ad or task
+local ae,af;local ag=true;local ah=0;local ai={}
+local function cancel()
+ah=ah+1
+if ae then pcall(ad.cancel,ae);ae=nil end
+end
+local function fire()
+local aj=af;af=nil;ae=nil
+if ag and aj then ac(table.unpack(aj,1,aj.n))end
+end
+function ai.Push(aj,...)
+if not ag then return false end
+cancel();af=table.pack(...)
+if ab==0 then fire()else
+local ak=ah
+ae=ad.delay(ab,function()if ak==ah then fire()end end)
+end
+return true
+end
+function ai.Flush(aj)if ag then cancel();fire()end end
+function ai.Cancel(aj)cancel();af=nil end
+function ai.Destroy(aj)aj:Cancel();ag=false end
+return ai
+end
+return aa end function a.ak()
+
+
+local aa={}
+local function copy(ab,ac,ad,ae)
+local af=type(ab)
+ad.n=ad.n+1
+assert(ad.n<=2048 and ae<=16,'Configuration exceeds migration limits')
+if af=='nil'or af=='boolean'then return ab end
+if af=='string'then assert(#ab<=8192,'String too long');return ab end
+if af=='number'then assert(ab==ab and math.abs(ab)<math.huge,'Invalid number');return ab end
+assert(af=='table'and getmetatable(ab)==nil,'Plain data only')
+assert(not ac[ab],'Cyclic configuration');ac[ab]=true
+local ag={}
+for ah,ai in pairs(ab)do
+assert(type(ah)=='string'or(type(ah)=='number'and ah%1==0),'Invalid key')
+ag[ah]=copy(ai,ac,ad,ae+1)
+end
+ac[ab]=nil;return ag
+end
+function aa.Apply(ab,ac,ad,ae,af)
+local ag,ah=pcall(function()
+assert(type(ac)=='number'and type(ad)=='number'and ac%1==0 and ad%1==0 and ac>=1 and ad>=ac and ad<=32,'Unsupported schema version')
+assert(type(ae)=='table'and type(af)=='function','Trusted migration steps and validator required')
+local ag=copy(ab,{},{n=0},0)
+for ah=ac,ad-1 do
+assert(type(ae[ah])=='function','Missing migration step '..ah)
+ag=copy(ae[ah](ag),{},{n=0},0)
+end
+assert(af(ag)==true,'Migrated configuration did not validate')
+return ag
+end)
+if ag then return ah end
+return nil,tostring(ah)
+end
+return aa end function a.al()
+
+local aa={}
+local function key(ab)
+if type(ab)=='string'then return ab end
+if type(ab)=='table'then return ab.Id or ab.Title end
+end
+function aa.Refresh(ab,ac,ad)
+assert(type(ab)=='table'and getmetatable(ab)==nil,'Options must be a plain list')
+local ae={};local af=0
+for ag,ah in pairs(ab)do
+assert(type(ag)=='number'and ag%1==0 and ag>=1,'Options must be a dense list')
+af=af+1;assert(af<=500,'Use at most 500 options')
+if type(ah)=='table'then assert(type(ah.Title)=='string'and#ah.Title>0 and#ah.Title<=256,'Option objects require Title')end
+local ai=key(ah)
+assert(type(ai)=='string'and#ai>0 and#ai<=256,'Each option needs a unique string or Id/Title')
+assert(not ae[ai],'Duplicate option '..ai)
+ae[ai]=ah
+end
+assert(af==#ab,'Options must be dense')
+for ag=1,af do assert(ab[ag]~=nil,'Options must be dense')end
+if ad then
+local ag={}
+if type(ac)=='table'then for ah,ai in ipairs(ac)do
+local aj=key(ai);if aj and ae[aj]then table.insert(ag,ae[aj])end
+end end
+return ag
+end
+local ag=key(ac)
+return ag and ae[ag]or nil
+end
+return aa end function a.am()
+
+
+local aa={}
+function aa.Destroy(ab,ac)
+local ad={[ac]=true}
+for ae,af in ipairs(ac:GetDescendants())do ad[af]=true end
+for ae=#ab.FontObjects,1,-1 do if ad[ab.FontObjects[ae] ]then table.remove(ab.FontObjects,ae)end end
+for ae in pairs(ad)do ab.Objects[ae]=nil end
+ac:Destroy()
+end
+return aa end function a.an()
+
+local aa=a.load'j'
+local ab=a.load'am'
+local ac=a.load'ai'
+local ad={}
+function ad.new(ae,af)
+local ag={Closed=false,Count=0};local ah=ac.new();local ai,aj,ak,b
+local g={};local k={};local m;local n
+local function ensure()
+if ai then return end
+ai=aa.NewRoundFrame(18,'Squircle',{Name='WindUIErrorNotice',Parent=ae.NotificationGui,
+AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-12,1,-12),Size=UDim2.fromOffset(440,290),
+ThemeTag={ImageColor3='NotificationBackground'},ImageTransparency=0,Visible=false})
+aj=aa.New('TextLabel',{Parent=ai,Position=UDim2.fromOffset(14,12),Size=UDim2.new(1,-68,0,42),
+Text='',TextSize=18,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Left,BackgroundTransparency=1,
+FontFace=Font.new(aa.Font,Enum.FontWeight.SemiBold),ThemeTag={TextColor3='NotificationTitle'}})
+local o=aa.New('TextButton',{Parent=ai,Text='×',TextSize=22,BackgroundTransparency=1,
+Size=UDim2.fromOffset(44,44),Position=UDim2.new(1,-44,0,0),ThemeTag={TextColor3='Text'}})
+local p=aa.New('ScrollingFrame',{Parent=ai,Position=UDim2.fromOffset(14,58),Size=UDim2.new(1,-28,1,-112),
+BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y})
+ak=aa.New('TextBox',{Parent=p,Text='',TextEditable=false,ClearTextOnFocus=false,MultiLine=true,
+TextWrapped=true,RichText=false,TextSize=14,Size=UDim2.new(1,-8,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundTransparency=1,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top,
+FontFace=Font.new(aa.Font),ThemeTag={TextColor3='NotificationContent'}})
+b=aa.New('TextButton',{Parent=ai,Text='Copy error',TextSize=15,BackgroundTransparency=1,
+Size=UDim2.new(1,-28,0,44),Position=UDim2.new(0,14,1,-48),ThemeTag={TextColor3='Text'},FontFace=Font.new(aa.Font)})
+ah:Add(o.Activated:Connect(function()n=m;ai.Visible=false;ak:ReleaseFocus()end))
+ah:Add(b.Activated:Connect(function()
+local q,r=false,false
+if type(af.CopyError)=='function'then q,r=pcall(af.CopyError,ag.Text)end
+if q and r==true then b.Text='Copied'else
+ak:CaptureFocus();ak.SelectionStart=1;ak.CursorPosition=#ak.Text+1
+b.Text='Selected · use your device’s Copy command'
+end
+end))
+local function resize()
+local q=ae.NotificationGui.AbsoluteSize
+ai.Size=UDim2.fromOffset(math.max(1,math.min(440,q.X-24)),math.max(1,math.min(290,q.Y-24)))
+end
+ah:Add(ae.NotificationGui:GetPropertyChangedSignal'AbsoluteSize':Connect(resize));resize()
+end
+function ag.Report(o,p,q)
+if o.Closed then return end
+o.Count=o.Count+1;p=tostring(p);q=tostring(q)
+local r='[WindUI] '..p..'\n'..q
+local s=string.sub(r,1,8192)
+if not g[s]then
+g[s]=true;table.insert(k,s)
+if#k>16 then g[table.remove(k,1)]=nil end
+
+task.defer(function()error(r,0)end)
+end
+ensure();o.Text=string.sub(r,1,32768)
+aj.Text=p..' · callback error ('..o.Count..')'
+ak.Text=o.Text;b.Text='Copy error';m=s
+if n~=s then ai.Visible=true end
+end
+function ag.Destroy(o)
+if o.Closed then return end;o.Closed=true;ah:Clean()
+if ai then ab.Destroy(aa,ai)end
+g={};k={};o.Text=nil
+end
+return ag
+end
+return ad end function a.ao()
+
+
+local aa=a.load'j'
+local ab=a.load'ai'
+local ac=a.load'aj'
+local ad=a.load'ak'
+local ae=a.load'al'
+local af=a.load'an'
+local ag=a.load'am'
+local ah=a.load'A'
+local ai={}
+local function copy(aj)local ak={};for b,g in pairs(aj)do ak[b]=g end;return ak end
+function ai.new(aj,ak,b)
+b=b or{}
+local g=ab.new();local k=af.new(aj,b)
+local m={Cleanup=g};local n={};local o={}
+g:Add(k)
+g:Add(ak.UIElements.Main.Destroying:Connect(function()g:Clean()end))
+local function run(p,q,...)
+if g.Closed then return false end
+local r=table.pack(...)
+local s=coroutine.running();o[s]=(o[s]or 0)+1
+g:Add(s)
+local t=table.pack(xpcall(function()return q(table.unpack(r,1,r.n))end,debug.traceback))
+o[s]=o[s]-1
+if o[s]==0 then o[s]=nil;g:Remove(s)end
+if not t[1]and not g.Closed then k:Report(p,t[2])end
+return table.unpack(t,1,t.n)
+end
+function m.Wrap(p,q,r)
+assert(type(r)=='function','Callback required')
+return function(...)return run(q,r,...)end
+end
+function m.Button(p,q,r)
+assert(not g.Closed,'User controls unloaded')
+local s=copy(r);local t=s.Callback or function()end
+local u;local v=false
+s.Callback=function()
+if v or g.Closed then return end
+v=true
+if u then u:SetTitle(r.LoadingTitle or'Loading…')end
+run(r.Id or r.Title or'Button',t)
+v=false
+if u and not g.Closed then u:SetTitle(r.Title or'Button')end
+end
+u=q:Button(s)
+return u
+end
+function m.Slider(p,q,r)
+assert(not g.Closed,'User controls unloaded')
+local s=copy(r);local t=s.Callback or function()end
+local u=ac.new(r.Debounce or 0.15,function(u)
+run(r.Id or r.Title or'Slider',t,u)
+end)
+g:Add(u)
+s.Callback=function(v)
+if g.Closed then return end
+
+u:Push(v)
+end
+local v=q:Slider(s)
+function v.FlushCallback(w)u:Flush()end
+g:Add(v.ElementFrame.Destroying:Connect(function()u:Destroy()end))
+return v
+end
+function m.Tooltip(p,q,r)
+assert(type(r)=='string'and#r<=1024,'Use a short tooltip')
+local s=ab.new();g:Add(s)
+local t;local u=false
+local function hide()
+u=false
+if t then t.Container.Visible=false end
+end
+local function show()
+if g.Closed or s.Closed or not ak.UIElements.Main.Visible then return end
+if not t then
+t=ah.New(r,aj.TooltipGui,false,nil,'Small',true)
+t.TitleFrame.RichText=false
+s:Add(function()ag.Destroy(aa,t.Container)end)
+end
+local v=aj.TooltipGui.AbsoluteSize
+local w=t.Container:FindFirstChildWhichIsA'UISizeConstraint'
+if w then w.MaxSize=Vector2.new(math.max(80,math.min(320,v.X-24)),math.huge)end
+t.Container.AnchorPoint=Vector2.zero
+t.Container.Position=UDim2.fromOffset(math.clamp(q.AbsolutePosition.X,12,math.max(12,v.X-332)),
+math.clamp(q.AbsolutePosition.Y+q.AbsoluteSize.Y+6,12,math.max(12,v.Y-100)))
+u=true;t.Container.Visible=true
+t.Container.Background.ImageTransparency=0
+t.TitleFrame.TextTransparency=0
+t.Container.UIScale.Scale=1
+end
+s:Add(q.MouseEnter:Connect(show));s:Add(q.MouseLeave:Connect(hide))
+if q:IsA'GuiButton'then s:Add(q.Activated:Connect(function()if u then hide()else show()end end))end
+s:Add(ak.UIElements.Main:GetPropertyChangedSignal'Visible':Connect(hide))
+s:Add(aj.TooltipGui:GetPropertyChangedSignal'AbsoluteSize':Connect(hide))
+s:Add(q.Destroying:Connect(function()s:Clean();g:Remove(s)end))
+return s
+end
+function m.Help(p,q,r)
+local s=assert(q.ElementFrame,'A WindUI element is required')
+local t=assert(q.ButtonFrame,'Help attaches to buttons; Tooltip can attach to any separate help target')
+local u=t.UIElements.Container.TitleFrame
+u.Size=UDim2.new(u.Size.X.Scale,u.Size.X.Offset-40,u.Size.Y.Scale,u.Size.Y.Offset)
+local v=aa.Image('circle-help','Help',0,ak.Folder,'Tooltip',true)
+v.Size=UDim2.fromOffset(18,18);v.AnchorPoint=Vector2.new(0.5,0.5);v.Position=UDim2.fromScale(0.5,0.5)
+local w=aa.New('TextButton',{Parent=s,Text='',BackgroundTransparency=1,Selectable=true,
+Size=UDim2.fromOffset(32,36),AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-26,0.5,0)},{v})
+local x=p:Tooltip(w,r)
+g:Add(function()x:Clean();if w.Parent then ag.Destroy(aa,w)end end)
+return w
+end
+function m.Dropdown(p,q,r)
+assert(not g.Closed,'User controls unloaded')
+local s=copy(r);s.SearchBarEnabled=true
+local t=s.Callback
+if t then s.Callback=function(u)run(r.Id or r.Title or'Dropdown',t,u)end end
+ae.Refresh(s.Values or{},s.Value,s.Multi)
+local u=q:Dropdown(s)
+local v=ab.new();g:Add(v)
+local w=u.ElementFrame
+local x=u.Refresh
+function u.Refresh(y,z)
+if v.Closed then return false end
+local A=ae.Refresh(z,y.Value,y.Multi)
+local B,C=y.Values,y.Value
+local D=y.Callback;y.Callback=nil
+local E,F=pcall(function()
+y.Value=A
+x(y,z)
+local E=y.UIElements.Menu:FindFirstChild('SearchBar',true)
+local F=E and E:FindFirstChildWhichIsA('TextBox',true)
+if F and F.Text~=''then local G=F.Text;F.Text='';F.Text=G end
+end)
+if not E then pcall(function()y.Value=C;x(y,B)end)end
+y.Callback=D
+if not E then error(F,0)end
+return true
+end
+if r.OptionsProvider then
+assert(type(r.OptionsProvider)=='function','OptionsProvider must be trusted local code')
+local y=u.UIElements.Dropdown
+y.Position=UDim2.new(y.Position.X.Scale,y.Position.X.Offset-40,y.Position.Y.Scale,y.Position.Y.Offset)
+local z=u.DropdownFrame.UIElements.Container.TitleFrame
+z.Size=UDim2.new(z.Size.X.Scale,z.Size.X.Offset-40,z.Size.Y.Scale,z.Size.Y.Offset)
+local A=aa.Image('refresh-cw','Refresh options',0,ak.Folder,'Dropdown',true)
+A.Size=UDim2.fromOffset(18,18);A.AnchorPoint=Vector2.new(0.5,0.5);A.Position=UDim2.fromScale(0.5,0.5)
+local B=aa.New('TextButton',{Parent=w,Text='',BackgroundTransparency=1,Selectable=true,
+Size=UDim2.fromOffset(36,36),AnchorPoint=Vector2.new(1,0.5),Position=UDim2.fromScale(1,0.5)},{A})
+u.RefreshButton=B
+v:Add(function()ag.Destroy(aa,B)end)
+p:Tooltip(B,'Refresh options. Your available selections will be kept.')
+local C=false
+v:Add(B.Activated:Connect(function()
+if C or g.Closed or v.Closed then return end
+C=true;B.Active=false;A.ImageLabel.ImageTransparency=0.6
+local D
+D=task.spawn(function()
+run(r.Id or r.Title or'Dropdown refresh',function()
+local E=r.OptionsProvider()
+if not v.Closed then u:Refresh(E)end
+end)
+v:Remove(coroutine.running())
+if not v.Closed then C=false;B.Active=true;A.ImageLabel.ImageTransparency=0 end
+end)
+
+if coroutine.status(D)~='dead'then v:Add(D)end
+end))
+end
+v:Add(w.Destroying:Connect(function()v:Clean();g:Remove(v)end))
+return u
+end
+function m.RegisterComponent(p,q,r)
+assert(type(q)=='string'and type(r)=='function'and not n[q],'Use a unique component name')
+n[q]=r
+end
+function m.AddComponent(p,q,r,s)
+assert(not g.Closed,'User controls unloaded')
+return assert(n[q],'Unknown component')(p,r,s or{})
+end
+function m.MigrateConfig(p,q,r,s,t,u)return ad.Apply(q,r,s,t,u)end
+function m.Destroy(p)g:Clean();n={}end
+return m
+end
+return ai end end
 
 local aa={
 Window=nil,
@@ -39434,6 +39827,11 @@ end
 
 
 return s
+end
+
+
+function aa.UserControls(o,p,q)
+return a.load'ao'.new(o,p,q)
 end
 
 return aa
