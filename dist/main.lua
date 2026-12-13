@@ -39389,7 +39389,7 @@ local s=assert(q.ElementFrame,'A WindUI element is required')
 local t=assert(q.ButtonFrame,'Help attaches to buttons; Tooltip can attach to any separate help target')
 local u=t.UIElements.Container.TitleFrame
 u.Size=UDim2.new(u.Size.X.Scale,u.Size.X.Offset-40,u.Size.Y.Scale,u.Size.Y.Offset)
-local v=aa.Image('circle-help','Help',0,ak.Folder,'Tooltip',true)
+local v=aa.Image('info','Help',0,ak.Folder,'Tooltip',true)
 v.Size=UDim2.fromOffset(18,18);v.AnchorPoint=Vector2.new(0.5,0.5);v.Position=UDim2.fromScale(0.5,0.5)
 local w=aa.New('TextButton',{Parent=s,Text='',BackgroundTransparency=1,Selectable=true,
 Size=UDim2.fromOffset(32,36),AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-26,0.5,0)},{v})
