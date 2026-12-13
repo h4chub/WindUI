@@ -65,7 +65,7 @@
   "limitedChanges": {
     "src/Init.lua": {
       "upstream": "2a63d4b3583b82fe67b19e32450f96f5f997267b",
-      "current": "f3dfb074f13a75cf3858324372e930d4d3ea6b5b"
+      "current": "03eb898607ce46e0033b261d5ab51761a9124dd0"
     },
     "src/modules/Creator.lua": {
       "upstream": "2660d2467bda030b924b59df913f2334be1bfc20",
@@ -83,5 +83,18 @@
       "upstream": "475930091b1155ba57ffd09816f27d8e1c647101",
       "current": "cab241ec1d4d7d276ca774d244290d77b3095354"
     }
+  },
+  "optInUserControls": {
+    "baselineInit": "f3dfb074f13a75cf3858324372e930d4d3ea6b5b",
+    "modules": {
+      "src/modules/CleanupScope.lua": "063db881df7ff83d6045d75aee6bd1fdd5143577",
+      "src/modules/Debounce.lua": "0cb1b6144c70d2db7651b00818c15a1f34c28786",
+      "src/modules/ConfigMigration.lua": "87e3d1d85b09812399ab87dfce2864c5cda6aed2",
+      "src/modules/DropdownState.lua": "131772df29d565f19cfe7590b8958e9e3b7750b3",
+      "src/modules/OwnedGui.lua": "b7c725f019cebf40527458592d096137be5c2746",
+      "src/modules/ErrorNotice.lua": "3db4b4f63d3269fc91aa21d2125e6e3f6a4b1ad4",
+      "src/modules/UserControls.lua": "61d6d1dd6b7b9d063c56f676178f1aee4d268468"
+    },
+    "status": "User-authorized opt-in additions; Studio visual comparison remains unverified"
   }
 }

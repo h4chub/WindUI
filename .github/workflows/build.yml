@@ -1,7 +1,7 @@
 name: Build Huss WindUI
 on:
   push:
-    branches: [main, review/studio-usability, review/huss-theme]
+    branches: [main, review/studio-usability, review/huss-theme, review/user-controls]
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,6 +19,12 @@ jobs:
       - run: npm ci
       - uses: ok-nick/setup-aftman@v0.3.0
       - run: aftman install
+      - name: Helper contract checks
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y lua5.4
+          lua tests/user-controls/contracts.lua .
+          lua tests/user-controls/facade.lua .
       - name: Build the standalone library with upstream DarkLua tooling
         run: npm run build
       - name: Verify library boundaries and checksums
@@ -26,6 +32,7 @@ jobs:
           python3 build/check.py
           python3 build/check_visual_lock.py
           (cd dist && sha256sum main.lua > main.lua.sha256)
+          python3 tests/studio/build_user_controls_fixture.py --out build/owned-user-controls-fixture
       - uses: actions/upload-artifact@v4
         with:
           name: huss-windui-${{ github.sha }}
@@ -33,6 +40,7 @@ jobs:
             dist/main.lua
             dist/main.lua.sha256
             LICENSE
+            build/owned-user-controls-fixture/
       - name: Keep the generated bundle beside its source
         run: |
           git config user.name 'github-actions[bot]'

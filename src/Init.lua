@@ -356,4 +356,9 @@ function WindUI:CreateWindow(Config)
 	return Window
 end
 
+-- Opt-in user-facing controls; no GUI or listener is created until requested.
+function WindUI:UserControls(Window, Options)
+ return require("./modules/UserControls").new(self, Window, Options)
+end
+
 return WindUI

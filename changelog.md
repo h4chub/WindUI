@@ -1,3 +1,10 @@
+## 1.1.0 review candidate
+
+- Opt-in searchable/refreshed dropdowns, live sliders with debounced callbacks, loading buttons and expanded callback errors.
+- Add scoped cleanup, reusable control factories, temporary help and pure config migration.
+- Stock components/design stay unchanged; desktop/phone Studio checks remain unverified.
+- No release or merge. See docs/huss/USER_CONTROLS.md.
+
 # Huss WindUI changelog
 
 ## 0.2.1-dev (unreleased)
