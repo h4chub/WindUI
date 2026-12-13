@@ -1,22 +1,21 @@
 {
-  "checkpoint": "1.0.2-local",
+  "checkpoint": "1.0.3-local",
+  "pinnedLibrary": "1.0.0",
+  "changes": [
+    "subtle native rounded body geometry; original bounds/colors/head retained",
+    "softer static contact shading",
+    "open arrow left, closed arrow right",
+    "close wipe right-to-left, open reveal left-to-right",
+    "cancel and retarget flat spin from current angle"
+  ],
+  "syntaxFiles": 8,
+  "pureMotionChecks": 79,
+  "modelGeometryDoubleChecks": 548,
+  "nativeBodyPartCount": 199,
   "runtimeVerified": false,
-  "clipCaptured": false,
-  "pureMotionChecks": 34,
-  "syntaxFiles": 6,
-  "libraryVersions": {
-    "HussWindUI": "ceb505223f7a2fb4efd3f01c64ca5d0880df9a87147a5fb34461981fa3f7d6c3",
-    "V1_0_0": "40924974d5c0293caaf948c6e14672254d9f6fb408753c0c5bdb0005729fa1a0",
-    "Rollback": "7223d31df9b688455b87ae3f1f1fd2fb3500140686bfa68644be8edd6e1b53da"
-  },
-  "fallbackZipHashes": {
-    "Huss-WindUI-Studio-1.0.0-local.zip": "cfd2118f0830666066d7719482f1aa4bb1d3cf5f152f5548c8f850a76cac9bfc",
-    "Huss-Mini-1.0.0-local.zip": "7da574211b4d3ffcaad6cfa6d54d9b8ef2d5fd8cc69f356de3e39f5657e4b727",
-    "Huss-Registry-1.0.0-local.zip": "b8431d1b8d8ec84f46676af7f573f147b07c62eee36472fbbab6b46d8c50e6f1",
-    "Huss-Settings-1.0.1-local.zip": "564b13074996584f49a9abe7d88a322ea87d04355806682c41610a8a814c6523"
-  },
-  "scriptHttpEnabled": false,
-  "blocker": "Exact new fixture selected in native file picker; Studio still exposed pre-existing WindUI-HUSS-Wide-Review after Open/window cycling. New title/identity/bootstrap not verified; no Test/Run. Stop and End Session disabled before leaving.",
   "clipRequired": false,
-  "clipWaivedByOwner": true
+  "studioBlocker": "Previous native Open continued to expose old review window; new fixture identity/bootstrap could not be verified. No Test/Run of an old window. No new Studio execution attempted in this correction.",
+  "shading": "simulated static contact geometry, not cast shadows",
+  "performanceProfiled": false,
+  "scriptHttpEnabled": false
 }

@@ -2,8 +2,8 @@
 from pathlib import Path
 import copy,hashlib,xml.etree.ElementTree as ET
 HERE=Path(__file__).resolve().parent
-IDENTITY='HussAvatarPreview-1.0.2-Owned-Local'
-MODULES=['MotionMath','NoobModel','AvatarPreview','Scenario']
+IDENTITY='HussAvatarPreview-1.0.3-Owned-Local'
+MODULES=['RoundedBlock','MotionMath','NoobModel','AvatarPreview','Scenario']
 def item(parent,cls,name):
  n=ET.SubElement(parent,'Item',{'class':cls});p=ET.SubElement(n,'Properties');ET.SubElement(p,'string',{'name':'Name'}).text=name;return n,p
 def source(p,s):ET.SubElement(p,'ProtectedString',{'name':'Source'}).text=s
@@ -34,9 +34,9 @@ require(storage:WaitForChild('HussAvatarPrototype'):WaitForChild('Scenario')).St
 """
 source(p,boot);(HERE/'AvatarReviewBootstrap.client.lua').write_text(boot)
 path=HERE/(IDENTITY+'.rbxlx');ET.ElementTree(d).write(path,encoding='utf-8',xml_declaration=True)
-model=document();addon(model);ET.ElementTree(model).write(HERE/'HussAvatarPrototype-1.0.2-local.rbxmx',encoding='utf-8',xml_declaration=True)
+model=document();addon(model);ET.ElementTree(model).write(HERE/'HussAvatarPrototype-1.0.3-local.rbxmx',encoding='utf-8',xml_declaration=True)
 parsed=ET.parse(path)
 for module in MODULES:
  nodes=[n for n in parsed.iter('Item')if n.findtext("Properties/string[@name='Name']")==module]
  assert len(nodes)==1 and nodes[0].findtext("Properties/ProtectedString[@name='Source']")== (HERE/(module+'.lua')).read_text()
-print('Packaged exact pinned WindUI, four local modules, unique client fixture; XML sources match. No Studio run or clip is implied.')
+print('Packaged exact pinned WindUI, five local modules, unique client fixture; XML sources match. No Studio run or clip is implied.')

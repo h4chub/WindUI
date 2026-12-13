@@ -38,8 +38,8 @@ function Preview.Mount(ui,window,options)
  local group=new('CanvasGroup',{Name='PreviewSurface',Parent=wrapper,Size=UDim2.fromScale(1,1),BorderSizePixel=0,
   GroupTransparency=0,BackgroundTransparency=0,Active=true},{BackgroundColor3='Background'})
  corner(group,window.UICorner)
- local wipe=new('UIGradient',{Parent=group,Rotation=0,Offset=Vector2.new(-1.2,0),
-  Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(0.4,1),NumberSequenceKeypoint.new(0.6,0),NumberSequenceKeypoint.new(1,0)})})
+ local wipe=new('UIGradient',{Parent=group,Rotation=0,Offset=Vector2.new(1.2,0),
+  Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.4,0),NumberSequenceKeypoint.new(0.6,1),NumberSequenceKeypoint.new(1,1)})})
  label(group,'ESP preview',UDim2.new(1,-54,0,44),UDim2.fromOffset(14,0),14)
  local close=new('TextButton',{Name='ClosePreview',Parent=group,Text='',BackgroundTransparency=1,
   Size=UDim2.fromOffset(40,40),Position=UDim2.new(1,-42,0,2),Selectable=true})
@@ -67,10 +67,11 @@ function Preview.Mount(ui,window,options)
   BackgroundTransparency=0,Selectable=true,AutoButtonColor=true},{BackgroundColor3='ElementBackground'})
  corner(circle,99)
  local arrow=ui.Creator.Image('arrow-right','Toggle avatar preview',0,window.Folder,'AvatarPreview',true)
- arrow.Parent=circle;arrow.Size=UDim2.fromOffset(22,22);arrow.AnchorPoint=Vector2.new(0.5,0.5);arrow.Position=UDim2.fromScale(0.5,0.5);remember(arrow)
+ arrow.Rotation=Motion.RestRotation(true);arrow.Parent=circle;arrow.Size=UDim2.fromOffset(22,22);arrow.AnchorPoint=Vector2.new(0.5,0.5);arrow.Position=UDim2.fromScale(0.5,0.5);remember(arrow)
  local progress=new('NumberValue',{Name='RevealProgress',Value=0})
  local rotation=new('NumberValue',{Name='SpinProgress',Value=0})
  local revealTween,spinTween,revealDone,spinDone
+ local spinning=false;local spinStart=180;local spinTarget=180
  local moving={};local yaw=0;local dragging=false
  local function stopDrag()
   dragging=false
@@ -80,10 +81,12 @@ function Preview.Mount(ui,window,options)
   if revealDone then revealDone:Disconnect();revealDone=nil end
   if revealTween then revealTween:Cancel();revealTween=nil end
  end
- local function stopSpin()
+ local function stopSpin(settle)
+  spinning=false
   if spinDone then spinDone:Disconnect();spinDone=nil end
   if spinTween then spinTween:Cancel();spinTween=nil end
-  arrow.Rotation=0;rotation.Value=0
+  if settle~=false then arrow.Rotation=Motion.RestRotation(self.Open)end
+  rotation.Value=0
  end
  local busy=false;local fitting=false
  local content=main:FindFirstChild('Main')
@@ -97,7 +100,7 @@ function Preview.Mount(ui,window,options)
   circleHolder.Position=UDim2.fromOffset(layout.CircleX,layout.CircleY)
   wrapper.Position=UDim2.fromOffset(layout.PreviewX,layout.PreviewY)
   wipe.Offset=Vector2.new(layout.MaskOffset,0)
-  group.GroupTransparency=progress.Value*0.2
+  group.GroupTransparency=0 -- directional wipe only; no whole-panel dimming
   local show=main.Visible and not window.Closed and(not content or content.Visible)
   circleHolder.Visible=show
   wrapper.Visible=show and(progress.Value<1 or self.Open)
@@ -129,7 +132,10 @@ function Preview.Mount(ui,window,options)
   layout();fitting=false
  end
  local function spin()
-  if self.ReducedMotion or spinTween then return end
+  if self.ReducedMotion then stopSpin();return end
+  local current=arrow.Rotation
+  stopSpin(false)
+  spinStart=current;spinTarget=Motion.SpinTarget(current,self.Open);spinning=true
   rotation.Value=0
   spinTween=Tweens:Create(rotation,TweenInfo.new(0.9,Enum.EasingStyle.Cubic,Enum.EasingDirection.Out),{Value=1})
   spinDone=spinTween.Completed:Connect(function(state)
@@ -142,8 +148,9 @@ function Preview.Mount(ui,window,options)
   self.Open=value==true
   if not self.Open then stopDrag()end
   stopReveal()
-  if rotate~=false then spin()end
-  if animate==false or self.ReducedMotion or not main.Visible then
+  local visible=main.Visible and not window.Closed and(not content or content.Visible)
+  if rotate~=false and animate~=false and not self.ReducedMotion and visible then spin()else stopSpin()end
+  if animate==false or self.ReducedMotion or not visible then
    progress.Value=self.Open and 0 or 1;layout();return
   end
   layout()
@@ -168,7 +175,7 @@ function Preview.Mount(ui,window,options)
  end
  function self:Inspect()
   return {Open=self.Open,Progress=progress.Value,ArrowRotation=arrow.Rotation,Parts=mannequin.PartCount,
-   Side='Right',Face=false,Shading=mannequin.Shading,Scale=ui.UIScaleObj.Scale,ReducedMotion=self.ReducedMotion}
+   Side='Right',Face=false,Shading=mannequin.Shading,BodyRadius=mannequin.BodyRadius,TorsoRadius=mannequin.TorsoRadius,Scale=ui.UIScaleObj.Scale,ReducedMotion=self.ReducedMotion}
  end
  function self:Destroy()
   if self.Destroyed then return end;self.Destroyed=true
@@ -180,7 +187,7 @@ function Preview.Mount(ui,window,options)
   progress:Destroy();rotation:Destroy();screen:Destroy();table.clear(self.Owned);table.clear(self.Tagged)
  end
  connect(progress.Changed,layout)
- connect(rotation.Changed,function(value)if not self.Destroyed then arrow.Rotation=Motion.ArrowRotation(value)end end)
+ connect(rotation.Changed,function(value)if not self.Destroyed and spinning then arrow.Rotation=Motion.ArrowRotation(value,spinStart,spinTarget)end end)
  connect(circle.Activated,function()self:SetOpen(not self.Open,true,true)end)
  connect(close.Activated,function()self:SetOpen(false,true,false)end)
  connect(main:GetPropertyChangedSignal('AbsolutePosition'),function()layout()end)
@@ -212,7 +219,7 @@ function Preview.Mount(ui,window,options)
   table.insert(moving,Input.WindowFocusReleased:Connect(stopDrag))
  end)
  fit(true);layout()
- print('[HUSS_AVATAR_MODEL] parts='..mannequin.PartCount..' shading=static_contact_geometry face=false')
+ print('[HUSS_AVATAR_MODEL] parts='..mannequin.PartCount..' shading=soft_static_contact_geometry face=false')
  return self
 end
 return Preview

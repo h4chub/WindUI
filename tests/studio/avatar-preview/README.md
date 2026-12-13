@@ -1,34 +1,36 @@
-# Avatar preview, Studio checkpoint 1.0.2
+# Avatar preview, local checkpoint 1.0.3
 
-An opt-in companion for the pinned local WindUI 1.0.0. This is a review prototype, not a public release or a change to the default library.
+Owned Studio UI-only prototype on unchanged local WindUI 1.0.0. Not a release or live loader update. Checkpoint 1.0.2 remains the before version.
 
-- Real local 3D yellow/blue/green mannequin with no face.
-- Preview stays to the right of the main window. The circular arrow sits between them.
-- Arrow keyframes rotate flat through 720 degrees with deceleration. Preview slides left and fades with a left-to-right wipe.
-- Drag the dummy to rotate it. Box, name and health are cosmetic overlays on this dummy only.
-- Cancel/reverse reveal transitions; short-lived drag listeners; explicit cleanup. Runtime responsiveness and cleanup still need Studio verification.
+## Requested correction
 
-## Open the checkpoint
+- Torso, arms and legs retain their classic block proportions and colors, with a small edge radius: 0.075 studs on limbs, 0.09 on torso. Each rounded cuboid uses native core blocks, edge cylinders and corner spheres. No uploaded mesh, external texture or permission change. The head remains faceless.
+- Contact shading has lower contrast and narrower falloff around arms, hips and inner legs, plus a softer elliptical footprint. ViewportFrame cannot cast shadows; this is simulated contact shading. Matching the reference's apparent depth requires visual inspection in Studio.
+- Open preview: arrow rests left toward the main window. Closed preview: arrow rests right toward the preview. It keeps two complete flat spins plus the direction change needed to settle correctly. Rapid reversals cancel and retarget from the current angle.
+- Closing wipes from the right edge toward the main window on the left. Opening reveals from left to right. There is no uniform whole-panel dimming. Existing slide distance, sizing, panel position and controls are unchanged.
 
-Download [Huss-Avatar-Preview-1.0.2-local.zip](Huss-Avatar-Preview-1.0.2-local.zip) from this directory and extract it. It includes the exact pinned ModuleScript, add-on model, complete blank-place fixture, sources, license, checksums and installation notes.
+Download and extract [Huss-Avatar-Preview-1.0.3-local.zip](Huss-Avatar-Preview-1.0.3-local.zip) for the complete self-contained fixture and pinned module. The [1.0.2 ZIP](Huss-Avatar-Preview-1.0.2-local.zip) remains unchanged in this directory.
 
-1. Open `HussAvatarPreview-1.0.2-Owned-Local.rbxlx` in Roblox Studio.
-2. Before Test, confirm that exact title, ReplicatedStorage > FixtureIdentity = `HussAvatarPreview-1.0.2-Owned-Local`, and the matching AvatarReviewBootstrap under StarterPlayerScripts.
-3. Leave script HTTP disabled. Use Test/client, never Run or an old review window. Check client Output for `[HUSS_AVATAR_READY]` with the matching identity.
-4. Check circle hide/reopen, two flat spins, rapid reversal, dummy rotation, overlays, main hide/reopen, resize and reduced motion. Stop Test and close only the test fixture.
+## Exact owned fixture
 
-The source files alongside the ZIP mirror the archived prototype. To rebuild with `python3 build_local.py`, use the fully extracted ZIP directory, which supplies the pinned `HussWindUI-1.0.0-local.rbxmx`. No downloads are performed by the builder.
+1. Open `HussAvatarPreview-1.0.3-Owned-Local.rbxlx` in Studio.
+2. Before Test, verify the exact document title, ReplicatedStorage > FixtureIdentity = `HussAvatarPreview-1.0.3-Owned-Local`, and matching AvatarReviewBootstrap under StarterPlayerScripts. Never run an old review window.
+3. Leave script HTTP disabled. Use Test/client, not Run. Client Output must show `[HUSS_AVATAR_READY]` with that identity and `checkpoint=1.0.3`.
+4. Check the noob silhouette and shading from front and oblique views. Close/open slowly and rapidly: arrow endpoints must face the correct destination; closing removes the right side first; opening reveals the left side first. Check reduced motion, main hide/reopen, resize and unload.
+5. Stop Test and close only this fixture. Preserve other Studio documents. No new clip is required by the owner.
 
-Local version selection: `require(game.ReplicatedStorage.HussWindUI)("1.0.0")`. The package retains its `"Rollback"` version. Omit the avatar add-on to use standard WindUI.
+## Install / local version / rollback
 
-## Actual checks and limits
+The fixture is self-contained. The add-on model `HussAvatarPrototype-1.0.3-local.rbxmx` is inert until called. The bundled `HussWindUI-1.0.0-local.rbxmx` retains its existing `Versions.V1_0_0` and `Versions.Rollback` unchanged.
 
-Passed: six Lua files parsed, 34 pure motion/geometry checks, package XML/source roundtrip, pinned library and rollback hashes, four previous fallback ZIP hashes and ZIP integrity. Pure tests can be rerun with `lua test_motion.lua .`.
+`require(game.ReplicatedStorage.HussWindUI)("1.0.0")` selects the local pinned library. Omit the add-on for standard WindUI, or reopen the preserved 1.0.2 ZIP to compare the before checkpoint. This adapter does not target the Rollback version.
 
-These are code/package checks, not Roblox execution. The latest Studio attempt found the exact new fixture in the file picker but continued to expose the pre-existing WindUI-HUSS-Wide-Review window after Open and window switching. The new document identity/bootstrap could not be verified, so Test was not started. Stop and End Session were disabled before leaving the old window idle.
+Rebuild from the extracted directory with `python3 build_local.py`. No code is downloaded or loaded from HTTP. Stock fonts/icons can still depend on Roblox cache/network; cold-cache offline rendering is unverified.
 
-Rendering, input, animation quality, minimum-screen readability, runtime cleanup and frame times remain unverified. No FPS or offline-rendering claim is made. ViewportFrame does not cast shadows; this prototype approximates contact shading using static geometry. Stock font/icon assets can depend on Roblox cache/network availability even though script HTTP and remote code loading are disabled.
+## What actually passed
 
-The owner waived the clip requirement and authorized this branch push. No merge, release, tag, live docs deployment or production loader update is included. Original source and default appearance are unchanged.
+Eight Lua files parsed with Lua 5.4. The motion suite passed 79 pure geometry/keyframe/source checks, including arrow endpoints, retargeting and wipe direction. The model suite passed 548 geometry assertions using minimal data doubles, including unchanged outer bounds, rounded topology and passive instances. The builder checked exact pinned library SHA-256 and XML source roundtrip. Package integrity and older checkpoint hashes were also checked.
 
-ZIP SHA-256: `759b040105a401ed7f97d6407c3cad9badc567e36c90212458dcdebe52004126`.
+These are not Roblox engine tests, Luau type checks or proof of rendering. The model is 199 static Parts, up from 87; creation/frame time and memory are not profiled. No FPS claim is made. Actual contour smoothness, shading, transparency behavior, pointer/touch hitboxes, resize and runtime cleanup remain unverified in Studio. The previous native window-selection blocker is recorded in verification.json; no old review window was run.
+
+No production source, stock theme, default layout, remote loader, gameplay behavior, release, tag, merge, upload of Roblox assets or live docs deployment is included.

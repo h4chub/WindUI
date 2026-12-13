@@ -21,7 +21,7 @@ function Scenario.Start(identity)
  review:Toggle({Title='Reduced motion (review)',Value=false,Callback=function(value)companion:SetReducedMotion(value)end})
  review:Button({Title='Unload prototype',Callback=function()companion:Destroy();window:Destroy()end})
  window:SelectTab(1)
- print('[HUSS_AVATAR_READY]',identity,'core=1.0.0','checkpoint=1.0.2','side=Right','face=false','arrow=720deg-flat')
+ print('[HUSS_AVATAR_READY]',identity,'core=1.0.0','checkpoint=1.0.3','side=Right','face=false','arrow=state-aware-flat-spin')
  return {Window=window,Preview=companion,UI=ui}
 end
 return Scenario
